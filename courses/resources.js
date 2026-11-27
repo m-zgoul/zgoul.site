@@ -61,7 +61,7 @@ window.COURSES = {
     code: "0914530",
     summary: "Additive manufacturing processes, geometric modelling for AM, mesh and file preparation, and design for additive manufacturing.",
     resources: [
-      { title: "NURBS Curve Lab", url: "https://claude.ai/artifact/NV9HxsaPWs79ptSgiabYSu", type: "Interactive lab", topic: "Geometric modelling",
+      { title: "NURBS Curve Lab", url: "https://ojnpznl2oyrlsp510j1btzaw6f9gvmdo.pastehtml.dev/", type: "Interactive lab", topic: "Geometric modelling",
         desc: "Drag control points, set weights and knot vectors, and view basis functions, curvature comb and STL-style faceting." }
     ]
   }
