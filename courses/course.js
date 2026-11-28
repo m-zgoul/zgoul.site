@@ -1,4 +1,10 @@
 (function () {
+  var gc = document.createElement('script');
+  gc.async = true;
+  gc.src = 'https://gc.zgo.at/count.js';
+  gc.setAttribute('data-goatcounter', 'https://zgoul.goatcounter.com/count');
+  document.body.appendChild(gc);
+
   var key = document.body.getAttribute('data-course');
   var c = (window.COURSES || {})[key];
   var root = document.getElementById('course');
