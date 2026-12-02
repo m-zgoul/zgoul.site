@@ -51,6 +51,8 @@ window.COURSES = {
         desc: "A diffusion design problem: the boron doping step that forms a silicon diode." },
       { title: "Mechanical Properties of Metals", url: "https://w9hsac947bu6im352pcabrifxhhfcaga.pastehtml.dev/", type: "Interactive lecture", topic: "Mechanical properties",
         desc: "Interactive lecture on the mechanical properties of metals." },
+      { title: "Slip Systems Explorer", url: "/courses/materials-science/slip-systems.html", type: "Interactive lab", topic: "Dislocations & strengthening",
+        desc: "Turnable FCC, BCC and HCP cells with slip planes and directions, a slip-system counting tool, packing densities and a Schmid's-law calculator." },
       { title: "Phase Diagrams: From Elements to Iron-Carbon", url: "https://3ybse1mr161elkacztkh3ic94iggbimj.pastehtml.dev/", type: "Infographic", topic: "Phase diagrams",
         desc: "Visual summary of phase diagrams, from single elements to the iron-carbon diagram." }
     ]
