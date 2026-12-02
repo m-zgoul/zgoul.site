@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slip Systems Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, technical and exact: a crystallography lab plate for 2nd/3rd-year ME students
+   IDEA a metallurgist's reference plate: a turnable unit cell with the slip plane cut in copper and the slip direction in cobalt
+   PICTURE the live 3D unit cell (FCC / BCC / HCP) driven by every tool on the page
+   COLOUR white ground, brushed-steel bands, copper #c75a1a for planes, cobalt #1f4fd1 for directions
+   TYPE Archivo 800 display + Source Sans 3 text
+   LAYOUT laptop: cell 3/5 left, controls and readout right; phone: title, cell, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1317);--ink:light-dark(#151a20,#e7eaee);--mut:light-dark(#56616d,#9ba6b1);
+--steel:light-dark(#e5e9ed,#1a2027);--panel:light-dark(#f4f6f8,#161c22);--line:light-dark(#cbd2d9,#2d3741);
+--cu:light-dark(#c75a1a,#f08c4c);--cuS:light-dark(#fbe5d6,#3a2215);--co:light-dark(#1f4fd1,#7aa2ff);--coS:light-dark(#dfe7ff,#17254a);
+--ok:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#b3261e,#ff8a80);
+--atom:light-dark(#7d8894,#5d6873);--atomHi:light-dark(#eef1f4,#c9d1d9);--edge:light-dark(#8c97a3,#5b6672);--fig:light-dark(#fbfcfd,#12171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin-bottom:12px}
+h3{font-size:20px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--steel);padding-bottom:20px}
+.top .in{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}
+.lead{font-size:18px;color:var(--mut);margin:10px 0 0}
+.who{font-size:14px;color:var(--mut);margin:0}
+.ob{text-decoration:overline;text-decoration-thickness:1.5px}
+.ix{white-space:nowrap;font-variant-numeric:tabular-nums}
+.viewer{background:var(--steel);padding-top:0}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.fig{position:relative;min-height:460px;background:var(--fig);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.fig>svg:active{cursor:grabbing}
+.fig svg text{font:600 14px "Source Sans 3",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--fig);stroke-width:4px}
+.fhint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);pointer-events:none}
+.fbtn{position:absolute;right:10px;top:10px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;color:inherit}
+.tabs button,.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs.sub button{min-height:38px;font-size:15px}
+.tabs.sub button[aria-pressed=true]{background:var(--cuS);color:var(--ink);border-color:var(--cu)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.btn:hover,.tabs button:hover{border-color:var(--ink)}
+.count{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-family:Archivo,sans-serif}
+.count b{font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1}
+.count span{color:var(--mut);font-family:"Source Sans 3",sans-serif;font-size:15px}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:16px;border-block:1px solid var(--line);padding-block:10px}
+.read dt{color:var(--mut)}.read dd{margin:0}
+.pl{color:var(--cu);font-weight:700}.dr{color:var(--co);font-weight:700}
+.chk{font-size:15px}.chk .y{color:var(--ok);font-weight:700}.chk .n{color:var(--bad);font-weight:700}
+.list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding-right:4px}
+.lrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.lrow .lp{width:84px;flex:none;color:var(--cu);font-weight:700}
+.lhead{font-size:14px;color:var(--mut);margin-top:4px}
+.chip{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:18px;background:var(--bg);cursor:pointer;font-weight:600;color:var(--co)}
+.chip[aria-pressed=true]{background:var(--co);color:var(--bg);border-color:var(--co)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+nav.scroll{display:flex;gap:4px 18px;white-space:nowrap;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+nav.scroll a:hover{color:var(--cu)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.alt{background:var(--panel)}
+.eq{font-family:Archivo,sans-serif;font-weight:600;font-size:20px;margin:8px 0}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:12px}
+.steps li{padding-left:6px}.steps li::marker{font-family:Archivo,sans-serif;font-weight:800;color:var(--cu)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:15px;color:var(--mut)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+select,input[type=number]{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}
+input[type=number]{width:5.2em}
+input.wide{width:7em}
+input[readonly]{background:var(--panel)}
+.vec{display:flex;align-items:center;gap:4px}
+.vec>span{font-size:22px;color:var(--mut)}
+.big{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(34px,5vw,48px);line-height:1;white-space:nowrap}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-top:20px}
+.rows{display:flex;flex-direction:column;gap:2px;max-height:430px;overflow-y:auto}
+.row{display:grid;grid-template-columns:minmax(118px,auto) minmax(0,1fr) 3.6em 5.4em;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;border:0;background:none;text-align:left;cursor:pointer;min-height:40px;font-size:15px}
+.row:hover{background:var(--steel)}
+.row.top1{background:var(--cuS)}
+.row .bar{height:12px;background:var(--steel);border-radius:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--co);border-radius:6px}
+.row.top1 .bar i{background:var(--cu)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rowh{font-size:13px;color:var(--mut);cursor:default}.rowh:hover{background:none}
+.work{font-size:16px;line-height:1.7}
+.work .ln{display:block}
+.small{font-size:14px;color:var(--mut)}
+.dens{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px}
+.drow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:15px}
+.drow .bar{height:16px;background:var(--steel);border-radius:4px;overflow:hidden}
+.drow .bar i{display:block;height:100%;background:var(--atom)}
+.drow.mx .bar i{background:var(--cu)}.drow.mx.d .bar i{background:var(--co)}
+.drow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cand{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cand span{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:15px;white-space:nowrap}
+.cand .y{border-color:var(--ok);color:var(--ok)}.cand .n{color:var(--mut);text-decoration:line-through}
+.out{font-family:Archivo,sans-serif;font-size:24px;font-weight:600;margin:8px 0 2px}
+.bloom{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px}
+.bloom div{border-top:4px solid var(--steel);padding-top:10px}
+.bloom b{display:block;font-family:Archivo,sans-serif}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:900px){.vgrid,.res{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}.fig{min-height:400px}}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.fig{min-height:340px}.row{grid-template-columns:minmax(104px,auto) minmax(0,1fr) 3.2em}.row .tau{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="in">
+ <div><h1>Slip systems in metals</h1>
+ <p class="lead">A slip system is one slip plane plus one slip direction lying in it. Pick a structure and a system; drag the cell to turn it.</p></div>
+ <p class="who">Dr Moudar H. Zgoul<br>Materials Science for Mechanical Engineers<br>Mechanical Engineering, University of Jordan</p>
+</div></header>
+
+<section class="band viewer" id="viewer"><div class="in vgrid">
+ <div class="fig"><svg id="cell" role="img" aria-label="Unit cell with the selected slip plane and slip direction"></svg>
+  <button class="btn fbtn" id="reset" type="button">Reset view</button>
+  <span class="fhint">Drag to rotate</span></div>
+ <div class="panel">
+  <div class="tabs" id="stTabs" role="group" aria-label="Crystal structure">
+   <button type="button" data-st="FCC">FCC</button><button type="button" data-st="BCC">BCC</button><button type="button" data-st="HCP">HCP</button></div>
+  <div class="tabs sub" id="famTabs" role="group" aria-label="Plane family"></div>
+  <div class="count" id="count"></div>
+  <dl class="read" id="read"></dl>
+  <div class="list" id="list"></div>
+  <div class="legend"><span><i style="background:var(--cu)"></i>Slip plane and atoms on it</span><span><i style="background:var(--co)"></i>Slip direction (Burgers vector)</span><span><i style="background:var(--atom)"></i>Other atoms (reduced size)</span></div>
+ </div>
+</div></section>
+
+<nav class="scroll" aria-label="Sections"><a href="#concept">Concept</a><a href="#method">How to find them</a><a href="#counter">Counting tool</a><a href="#density">Packing densities</a><a href="#schmid">Schmid's law</a><a href="#metals">Metals table</a><a href="#hcp">HCP indices</a><a href="#outcomes">Outcomes</a></nav>
+
+<section class="band" id="concept"><div class="in two">
+ <div><h2>Why slip picks particular planes and directions</h2>
+ <p>Metals deform plastically by dislocations gliding on crystal planes. Glide is easiest where the lattice resistance (the Peierls stress) is lowest, which happens on the <b>most densely packed planes</b>, because they are the most widely spaced and the least corrugated, and along the <b>most densely packed directions</b>, because the Burgers vector <i>b</i> there is the shortest lattice translation. Dislocation energy scales with <i>Gb</i>², so short <i>b</i> is favoured.</p>
+ <p>A <b>slip system</b> is a pair: a slip plane <span class="pl">(hkl)</span> and a slip direction <span class="dr">[uvw]</span> that lies in that plane. The number of slip systems is the number of distinct (plane, direction) pairs in the crystal.</p></div>
+ <div><h3>Number of systems is not the whole story</h3>
+ <p>A polycrystal needs <b>five independent slip systems</b> to change grain shape arbitrarily (the von Mises criterion). FCC metals have 12 systems and easily meet it, so they are ductile at all temperatures. BCC metals have up to 48, but the planes are not truly close-packed and screw dislocations move sluggishly at low temperature, giving a ductile-to-brittle transition. HCP basal slip gives only 3 systems and 2 independent ones, so Mg, Zn and Cd are less ductile at room temperature unless prismatic or pyramidal slip, or twinning, helps.</p>
+ <p class="eq">|b|: FCC <span class="ix">a√2/2</span>; BCC <span class="ix">a√3/2</span>; HCP <span class="ix">a</span></p></div>
+</div></section>
+
+<section class="band alt" id="method"><div class="in">
+ <h2>How to find and count slip systems</h2>
+ <div class="two">
+ <ol class="steps">
+  <li><b>Identify the crystal structure</b> of the metal at the temperature of interest (for example, iron is BCC below 912 °C and FCC above it).</li>
+  <li><b>Find the close-packed plane family</b>: compare planar densities (atoms per unit area) of candidate families such as {100}, {110}, {111}. The highest one is the slip plane family.</li>
+  <li><b>Find the close-packed direction family</b>: compare linear densities (atoms per unit length) of ⟨100⟩, ⟨110⟩, ⟨111⟩. The highest is the slip direction family.</li>
+  <li><b>List the distinct planes</b> of the family. (hkl) and (h̄k̄l̄) are the same plane, so count each ± pair once. In cubic crystals this is the multiplicity divided by 2.</li>
+  <li><b>For each plane, keep only the directions that lie in it.</b> In cubic (and in 4-index HCP) notation a direction lies in a plane when <span class="ix">h·u + k·v + l·w = 0</span>. A direction and its reverse count once.</li>
+  <li><b>Multiply</b>: slip systems = (number of planes) × (directions per plane).</li>
+ </ol>
+ <div class="scroll"><table>
+  <thead><tr><th></th><th>FCC</th><th>BCC</th><th>HCP (basal)</th></tr></thead>
+  <tbody>
+   <tr><td>Slip plane</td><td class="pl">{111}</td><td class="pl">{110}</td><td class="pl">{0001}</td></tr>
+   <tr><td>Slip direction</td><td class="dr">⟨110⟩</td><td class="dr">⟨111⟩</td><td class="dr">⟨11<span class="ob">2</span>0⟩</td></tr>
+   <tr><td>Distinct planes</td><td class="num">8 / 2 = 4</td><td class="num">12 / 2 = 6</td><td class="num">1</td></tr>
+   <tr><td>Directions per plane</td><td class="num">3</td><td class="num">2</td><td class="num">3</td></tr>
+   <tr><td>Slip systems</td><td class="num"><b>12</b></td><td class="num"><b>12</b></td><td class="num"><b>3</b></td></tr>
+   <tr><td>Other families</td><td>none at room temperature</td><td>{112}⟨111⟩ 12, {123}⟨111⟩ 24; 48 in all</td><td>prismatic 3, pyramidal 6</td></tr>
+  </tbody></table></div>
+ </div>
+</div></section>
+
+<section class="band" id="counter"><div class="in">
+ <h2>Counting tool: generate the systems yourself</h2>
+ <p>Choose a plane family and a direction family for a cubic crystal. The tool lists every distinct plane, tests every direction with the dot-product rule, and multiplies. Click any system to show it in the cell above.</p>
+ <div class="ctl">
+  <label for="cP">Plane family<select id="cP"></select></label>
+  <label for="cD">Direction family<select id="cD"></select></label>
+  <div class="tabs sub" id="cPre" role="group" aria-label="Presets"></div>
+ </div>
+ <div class="res">
+  <div>
+   <div class="big" id="cBig"></div>
+   <p class="small" id="cSub"></p>
+   <h3 id="cTestH"></h3>
+   <div class="cand" id="cTest"></div>
+   <p class="small">Each tested direction is shown with its value of h·u + k·v + l·w. Only zeros lie in the plane.</p>
+  </div>
+  <div class="list" id="cList" style="max-height:380px"></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="density"><div class="in">
+ <h2>Packing densities decide the slip family</h2>
+ <p>Planar density PD = (atoms centred on the plane section) / (section area). Linear density LD = (atoms centred on the line) / (line length). Values in units of atoms/a² and atoms/a; the copper and cobalt bars are the highest, and they are the slip plane and slip direction.</p>
+ <div class="two" id="dens"></div>
+ <p class="small">Worked: FCC (111) inside one cell is a triangle of area √3a²/2 holding 3 × ⅙ corner atoms + 3 × ½ face atoms = 2 atoms, so PD = 4/(√3a²) = 2.31/a². BCC (110) is a rectangle a × √2a holding 4 × ¼ + 1 = 2 atoms, so PD = 1.41/a².</p>
+</div></section>
+
+<section class="band" id="schmid"><div class="in">
+ <h2>Schmid's law: which system slips first?</h2>
+ <p>For a single crystal pulled along an axis L with stress σ, the shear stress resolved on a system is <b>τ<sub>R</sub> = σ cos φ cos λ</b>, where φ is the angle between L and the slip-plane normal and λ the angle between L and the slip direction. m = cos φ cos λ is the Schmid factor (at most 0.5). Slip begins on the system with the largest m when τ<sub>R</sub> reaches the critical resolved shear stress, so <b>σ<sub>y</sub> = τ<sub>CRSS</sub> / m<sub>max</sub></b>.</p>
+ <div class="ctl">
+  <label for="sMet">Metal preset<select id="sMet"></select></label>
+  <label for="sFam">Slip systems<select id="sFam"></select></label>
+  <div><span class="small" id="sLlab">Loading axis [uvw]</span><div class="vec"><span>[</span><input type="number" id="sL1" step="1" aria-label="Axis index 1"><input type="number" id="sL2" step="1" aria-label="Axis index 2"><input type="number" id="sLT" readonly aria-label="Axis index t, computed" hidden><input type="number" id="sL3" step="1" aria-label="Axis index 3"><span>]</span></div></div>
+  <label for="sSig">Applied σ (MPa)<input type="number" id="sSig" class="wide" step="any" min="0"></label>
+  <label for="sCr">τ<sub>CRSS</sub> (MPa)<input type="number" id="sCr" class="wide" step="any" min="0"></label>
+ </div>
+ <div class="res">
+  <div>
+   <div class="small">Yield stress of this single crystal</div>
+   <div class="big" id="sBig"></div>
+   <p id="sTop" style="margin-top:10px"></p>
+   <div class="work" id="sWork"></div>
+   <p class="small" id="sNote"></p>
+  </div>
+  <div><div class="rows" id="sRows"></div><p class="small">Click a row to show that system and the loading axis in the cell.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="metals"><div class="in">
+ <h2>Slip systems of common metals</h2>
+ <table class="stack">
+  <thead><tr><th>Metal</th><th>Structure</th><th>Main slip system(s)</th><th class="num">Systems</th><th class="num">c/a</th><th>Room-temperature behaviour</th></tr></thead>
+  <tbody id="mBody"></tbody></table>
+ <p class="small">Ideal c/a for hard spheres is 1.633. Metals with c/a above it (Zn, Cd) favour basal slip; those below it (Ti, Zr) favour prismatic slip. Pyramidal ⟨c+a⟩ slip, {11<span class="ob">2</span>2}⟨11<span class="ob">2</span>3⟩, adds shear along c.</p>
+</div></section>
+
+<section class="band" id="hcp"><div class="in">
+ <h2>HCP: Miller–Bravais indices</h2>
+ <p>HCP uses four axes a₁, a₂, a₃ (120° apart, a₃ = −(a₁+a₂)) and c. The third index is redundant, which keeps equivalent planes and directions looking alike.</p>
+ <div class="three">
+  <div class="card"><h3>Direction [uvw] → [UVTW]</h3>
+   <p class="small">U = (2u − v)/3, V = (2v − u)/3, T = −(U + V), W = w; clear fractions.</p>
+   <div class="vec"><span>[</span><input type="number" id="h3u" value="1" aria-label="u"><input type="number" id="h3v" value="0" aria-label="v"><input type="number" id="h3w" value="0" aria-label="w"><span>]</span></div>
+   <div class="out" id="h3o"></div></div>
+  <div class="card"><h3>Direction [UVTW] → [uvw]</h3>
+   <p class="small">u = U − T, v = V − T, w = W. T is set to −(U + V).</p>
+   <div class="vec"><span>[</span><input type="number" id="h4U" value="1" aria-label="U"><input type="number" id="h4V" value="1" aria-label="V"><input type="number" id="h4T" readonly aria-label="T, computed"><input type="number" id="h4W" value="0" aria-label="W"><span>]</span></div>
+   <div class="out" id="h4o"></div></div>
+  <div class="card"><h3>Plane (hkl) → (hkil)</h3>
+   <p class="small">i = −(h + k); h, k, l are unchanged.</p>
+   <div class="vec"><span>(</span><input type="number" id="hph" value="1" aria-label="h"><input type="number" id="hpk" value="0" aria-label="k"><input type="number" id="hpl" value="1" aria-label="l"><span>)</span></div>
+   <div class="out" id="hpo"></div></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="outcomes"><div class="in">
+ <h2>What students should be able to do</h2>
+ <p>Mapped to ABET Student Outcome 1: identify, formulate and solve engineering problems by applying principles of engineering, science and mathematics.</p>
+ <div class="bloom">
+  <div><b>Remember</b>Define slip plane, slip direction, slip system and Burgers vector.</div>
+  <div><b>Understand</b>Explain why slip occurs on close-packed planes and directions.</div>
+  <div><b>Apply</b>Count slip systems for FCC, BCC and HCP using the dot-product rule.</div>
+  <div><b>Analyse</b>Compute Schmid factors and identify the first system to slip.</div>
+  <div><b>Evaluate</b>Judge why FCC, BCC and HCP metals differ in ductility, using the von Mises criterion.</div>
+ </div>
+ <footer style="margin-top:28px">CRSS presets are approximate values reported for high-purity single crystals; they vary strongly with purity and temperature, so enter your own where needed. Cell drawings use reduced atom sizes and ideal c/a = 1.633 for HCP.</footer>
+</div></section>
+
+<script>
+{
+const R3=Math.sqrt(3),CA=1.633,EPS=1e-6;
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,s)=>a.map(x=>x*s);
+const len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a));
+const ob=n=>n<0?`<span class="ob">${-n}</span>`:`${n||0}`;
+const fmt=(v,o,c)=>`<span class="ix">${o}${v.map(ob).join(v.some(x=>Math.abs(x)>9)?' ':'')}${c}</span>`;
+const P=v=>fmt(v,'(',')'),D=v=>fmt(v,'[',']');
+const famP=v=>fmt([...v].map(Math.abs).sort((a,b)=>b-a),'{','}'),famD=v=>fmt([...v].map(Math.abs).sort((a,b)=>b-a),'⟨','⟩');
+const term=n=>n<0?`(−${-n})`:`${n}`;
+const reduce=v=>{const g=v.reduce((a,x)=>gcd(a,Math.round(x)),0)||1;return v.map(x=>Math.round(x)/g)};
+
+/* ---- families ---- */
+const canon=v=>{const f=v.find(x=>x!==0);return f<0?v.map(x=>-x||0):v.map(x=>x||0)};
+function family(t){const ps=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],seen=new Set(),out=[];
+ for(const p of ps)for(let s=0;s<8;s++){const v=canon(p.map((j,i)=>s>>i&1?-t[j]:t[j]));const k=v.join();if(!seen.has(k)){seen.add(k);out.push(v)}}
+ return out.sort((a,b)=>b.join()<a.join()?-1:1)}
+function gen(pt,dt){const out=[];for(const p of family(pt))for(const d of family(dt))if(dot(p,d)===0)out.push({p,d});return out}
+
+/* ---- hexagonal vectors ---- */
+const A1=[1,0,0],A2=[-.5,R3/2,0],A3=[-.5,-R3/2,0];
+const hexD=(v,ca)=>add(add(mul(A1,v[0]),mul(A2,v[1])),add(mul(A3,v[2]),[0,0,v[3]*ca]));
+function hexN(p,ca){const c=[0,0,ca],V=dot(A1,cross(A2,c));const b1=mul(cross(A2,c),1/V),b2=mul(cross(c,A1),1/V),b3=mul(cross(A1,A2),1/V);return add(add(mul(b1,p[0]),mul(b2,p[1])),mul(b3,p[3]))}
+const HCP=[
+ ['Basal',[0,0,0,1],[2,-1,-1,0]],['Basal',[0,0,0,1],[-1,2,-1,0]],['Basal',[0,0,0,1],[-1,-1,2,0]],
+ ['Prismatic',[1,0,-1,0],[-1,2,-1,0]],['Prismatic',[0,1,-1,0],[2,-1,-1,0]],['Prismatic',[-1,1,0,0],[1,1,-2,0]],
+ ['Pyramidal',[1,0,-1,1],[-1,2,-1,0]],['Pyramidal',[0,1,-1,1],[2,-1,-1,0]],['Pyramidal',[-1,1,0,1],[1,1,-2,0]],
+ ['Pyramidal',[-1,0,1,1],[-1,2,-1,0]],['Pyramidal',[0,-1,1,1],[2,-1,-1,0]],['Pyramidal',[1,-1,0,1],[1,1,-2,0]]
+].map(([g,p,d])=>({g,p,d,hex:true}));
+
+const VF={fcc111:{st:'FCC',lab:'{111}⟨110⟩',sys:gen([1,1,1],[1,1,0])},
+ bcc110:{st:'BCC',lab:'{110}⟨111⟩',sys:gen([1,1,0],[1,1,1])},
+ bcc112:{st:'BCC',lab:'{112}⟨111⟩',sys:gen([1,1,2],[1,1,1])},
+ bcc123:{st:'BCC',lab:'{123}⟨111⟩',sys:gen([1,2,3],[1,1,1])},
+ hcp:{st:'HCP',lab:'HCP',sys:HCP}};
+for(const k in VF)VF[k].sys.forEach((s,i)=>{s.vf=k;s.vi=i});
+const cart=(s,ca)=>s.hex?{n:hexN(s.p,ca),b:hexD(s.d,ca)}:{n:s.p,b:s.d};
+
+/* ---- cell geometry ---- */
+function cube(st){const v=[];for(let i=0;i<8;i++)v.push([i&1,i>>1&1,i>>2&1]);const e=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=i^j;if(d===1||d===2||d===4)e.push([v[i],v[j]])}
+ const at=v.map(x=>x.slice());if(st==='BCC')at.push([.5,.5,.5]);else[[.5,.5,0],[.5,.5,1],[.5,0,.5],[.5,1,.5],[0,.5,.5],[1,.5,.5]].forEach(a=>at.push(a));
+ return{e,at,c:[.5,.5,.5],R:.9,r:st==='BCC'?.1:.085,ax:[[[1.25,0,0],'x'],[[0,1.25,0],'y'],[[0,0,1.25],'z']],o:[0,0,0]}}
+function hexcell(){const b=[],t=[];for(let k=0;k<6;k++){const a=k*Math.PI/3;b.push([Math.cos(a),Math.sin(a),0]);t.push([Math.cos(a),Math.sin(a),CA])}
+ const e=[];for(let k=0;k<6;k++){e.push([b[k],b[(k+1)%6]],[t[k],t[(k+1)%6]],[b[k],t[k]])}
+ const at=[...b,...t,[0,0,0],[0,0,CA]];[30,150,270].forEach(d=>{const a=d*Math.PI/180;at.push([Math.cos(a)/R3,Math.sin(a)/R3,CA/2])});
+ return{e,at,c:[0,0,CA/2],R:1.32,r:.09,ax:[[[1.35,0,0],'a₁'],[mul(A2,1.35),'a₂'],[[0,0,CA*1.18],'c']],o:[0,0,0]}}
+const GEO={FCC:cube('FCC'),BCC:cube('BCC'),HCP:hexcell()};
+
+function clip(n,d,G){let pts=[];for(const[A,B]of G.e){const fa=dot(n,A)-d,fb=dot(n,B)-d;if(Math.abs(fa)<EPS)pts.push(A);if(Math.abs(fb)<EPS)pts.push(B);if(fa*fb<-EPS*EPS&&Math.abs(fa)>EPS&&Math.abs(fb)>EPS)pts.push(add(A,mul(sub(B,A),fa/(fa-fb))))}
+ const u=[];for(const p of pts)if(!u.some(q=>len(sub(p,q))<1e-5))u.push(p);if(u.length<3)return u;
+ const c=mul(u.reduce(add,[0,0,0]),1/u.length),nh=unit(n),e1=unit(sub(u[0],c)),e2=cross(nh,e1);
+ return u.sort((a,b)=>Math.atan2(dot(sub(a,c),e2),dot(sub(a,c),e1))-Math.atan2(dot(sub(b,c),e2),dot(sub(b,c),e1)))}
+function plane(n,G){const vals=[...new Set(G.at.map(a=>+dot(n,a).toFixed(5)))];const mid=(Math.min(...vals)+Math.max(...vals))/2;let best=null;
+ for(const d of vals){const poly=clip(n,d,G);if(poly.length<3)continue;const on=G.at.filter(a=>Math.abs(dot(n,a)-d)<1e-4);
+  if(!best||on.length>best.on.length||(on.length===best.on.length&&Math.abs(d-mid)<Math.abs(best.d-mid)))best={d,poly,on}}
+ return best}
+function seg(b,pl){let best=null,bl=0;for(const p of pl.on)for(const q of pl.on){const v=sub(q,p),l=len(v);if(l<EPS||dot(v,b)<=0)continue;if(len(cross(v,b))/(l*len(b))>1e-4)continue;if(l>bl){bl=l;best=[p,q]}}
+ if(best)return best;const c=mul(pl.poly.reduce(add,[0,0,0]),1/pl.poly.length),h=mul(unit(b),.45);return[sub(c,h),add(c,h)]}
+
+/* ---- viewer ---- */
+const svg=$('cell');let yaw=-.62,pitch=.38,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const view={vf:'fcc111',vi:0,st:'FCC',s:null,pl:null,sg:null,L:null};
+function setSys(vf,vi,L){const F=VF[vf],s=F.sys[vi];Object.assign(view,{vf,vi,st:F.st,s,L:L||null});const G=GEO[F.st],c=cart(s,CA);view.pl=plane(c.n,G);view.sg=seg(c.b,view.pl);panel();render()}
+function render(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!view.s)return;const G=GEO[view.st];
+ const sc=Math.min(W,H)/(2*G.R)*.86,cx=W/2,cy=H/2+4,cy_=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const pr=p=>{const q=sub(p,G.c),x1=q[0]*cy_-q[1]*sy,y1=q[0]*sy+q[1]*cy_,z1=q[2];return[cx+sc*x1,cy-sc*(y1*sp+z1*cp),y1*cp-z1*sp]};
+ const f=n=>n.toFixed(1);let o=`<defs><radialGradient id="ga" cx=".35" cy=".32" r=".75"><stop offset="0" style="stop-color:var(--atomHi)"/><stop offset="1" style="stop-color:var(--atom)"/></radialGradient>
+ <radialGradient id="gc" cx=".35" cy=".32" r=".75"><stop offset="0" style="stop-color:var(--cuS)"/><stop offset="1" style="stop-color:var(--cu)"/></radialGradient>
+ <marker id="mh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--co)"/></marker>
+ <marker id="ml" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>`;
+ for(const[A,B]of G.e){const a=pr(A),b=pr(B);o+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" style="stroke:var(--edge)" stroke-width="1.4"/>`}
+ const O=pr(G.o);for(const[v,l]of G.ax){const t=pr(v);o+=`<line x1="${f(O[0])}" y1="${f(O[1])}" x2="${f(t[0])}" y2="${f(t[1])}" style="stroke:var(--mut)" stroke-width="1" stroke-dasharray="3 4"/><text x="${f(t[0])}" y="${f(t[1])}" text-anchor="middle" dy="5">${l}</text>`}
+ const poly=view.pl.poly.map(pr),pd=poly.reduce((s,p)=>s+p[2],0)/poly.length;
+ const on=new Set(view.pl.on.map(a=>a.join()));const atoms=G.at.map(a=>({p:pr(a),on:on.has(a.join())})).sort((a,b)=>b.p[2]-a.p[2]);
+ const dA=a=>`<circle cx="${f(a.p[0])}" cy="${f(a.p[1])}" r="${f(sc*G.r*(a.on?1.25:1))}" fill="url(#${a.on?'gc':'ga'})" style="stroke:var(--fig)" stroke-width="1"/>`;
+ atoms.filter(a=>a.p[2]>pd+.02).forEach(a=>o+=dA(a));
+ o+=`<polygon points="${poly.map(p=>f(p[0])+','+f(p[1])).join(' ')}" style="fill:var(--cu);stroke:var(--cu)" fill-opacity=".26" stroke-width="2" stroke-linejoin="round"/>`;
+ atoms.filter(a=>a.p[2]<=pd+.02).forEach(a=>o+=dA(a));
+ const[s0,s1]=view.sg.map(pr);o+=`<line x1="${f(s0[0])}" y1="${f(s0[1])}" x2="${f(s1[0])}" y2="${f(s1[1])}" style="stroke:var(--co)" stroke-width="5" stroke-linecap="round" marker-end="url(#mh)"/>`;
+ if(view.L){const lc=view.L.hex?hexD(view.L.v,CA):view.L.v,u=mul(unit(lc),G.R*1.08),a=pr(sub(G.c,u)),b=pr(add(G.c,u));
+  o+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" style="stroke:var(--ink)" stroke-width="2" stroke-dasharray="7 5" marker-start="url(#ml)" marker-end="url(#ml)"/><text x="${f(b[0])}" y="${f(b[1]-12)}" text-anchor="middle">σ</text>`}
+ svg.innerHTML=o}
+const ro=new ResizeObserver(render);ro.observe(svg);
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];auto=false;svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.01;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];render()});
+svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);
+$('reset').onclick=()=>{yaw=-.62;pitch=.38;render()};
+const tick=()=>{if(auto&&!document.hidden){yaw-=.003;render()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+
+function dotLine(s){const p=s.hex?s.p:s.p,d=s.d,names=s.hex?['h·U','k·V','i·T','l·W']:['h·u','k·v','l·w'],sum=dot(p,d);
+ return `<span class="chk">${names.join(' + ')} = ${p.map((x,i)=>term(x)+'·'+term(d[i])).join(' + ')} = ${sum} ${sum===0?'<span class="y">✓ lies in the plane</span>':'<span class="n">✗ not in the plane</span>'}</span>`}
+function panel(){const F=VF[view.vf],s=view.s;
+ document.querySelectorAll('#stTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===view.st));
+ const ft=$('famTabs');ft.hidden=view.st!=='BCC';ft.innerHTML=view.st==='BCC'?['bcc110','bcc112','bcc123'].map(k=>`<button type="button" data-vf="${k}" aria-pressed="${k===view.vf}">${VF[k].lab}</button>`).join(''):'';
+ const planes=new Set(F.sys.map(x=>x.p.join())).size;
+ if(view.st==='HCP')$('count').innerHTML=`<b>3 + 3 + 6 = 12</b><span>basal 1×3, prismatic 3×1, pyramidal 6×1</span>`;
+ else $('count').innerHTML=`<b>${planes} × ${F.sys.length/planes} = ${F.sys.length}</b><span>planes × directions per plane${view.st==='BCC'?'; BCC total over all three families: 48':''}</span>`;
+ const fp=s.hex?fmt(s.g==='Basal'?[0,0,0,1]:s.g==='Prismatic'?[1,0,-1,0]:[1,0,-1,1],'{','}'):famP(s.p),fd=s.hex?fmt([1,1,-2,0],'⟨','⟩'):famD(s.d);
+ const bmag={FCC:'a√2/2',BCC:'a√3/2',HCP:'a'}[view.st];
+ $('read').innerHTML=`<dt>Slip plane</dt><dd><span class="pl">${P(s.p)}</span> in family ${fp}${s.hex?' ('+s.g.toLowerCase()+')':''}</dd><dt>Slip direction</dt><dd><span class="dr">${D(s.d)}</span> in family ${fd}; |b| = ${bmag}</dd><dt>Check</dt><dd>${dotLine(s)}</dd><dt>On plane</dt><dd>${view.pl.on.length} atom centres in this cell section</dd>`;
+ let h='',last='',lg='';F.sys.forEach((x,i)=>{if(x.hex&&x.g!==lg){if(last)h+='</div>';h+=`<div class="lhead">${x.g}</div>`;lg=x.g;last=''}
+  const k=x.p.join();if(k!==last){if(last)h+='</div>';h+=`<div class="lrow"><span class="lp">${P(x.p)}</span>`;last=k}
+  h+=`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===view.vi}">${D(x.d)}</button>`});
+ $('list').innerHTML=h+'</div>'}
+$('stTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;setSys({FCC:'fcc111',BCC:'bcc110',HCP:'hcp'}[b.dataset.st],0)};
+$('famTabs').onclick=e=>{const b=e.target.closest('button');if(b)setSys(b.dataset.vf,0)};
+$('list').onclick=e=>{const b=e.target.closest('.chip');if(b)setSys(view.vf,+b.dataset.i,view.L)};
+
+/* ---- counting tool ---- */
+const PF=[[1,0,0],[1,1,0],[1,1,1],[1,1,2],[1,2,3]],DF=[[1,0,0],[1,1,0],[1,1,1],[1,1,2]];
+$('cP').innerHTML=PF.map((v,i)=>`<option value="${i}">{${v.join('')}}</option>`).join('');
+$('cD').innerHTML=DF.map((v,i)=>`<option value="${i}">⟨${v.join('')}⟩</option>`).join('');
+const CPRE=[['FCC {111}⟨110⟩',2,1],['BCC {110}⟨111⟩',1,2],['BCC {112}⟨111⟩',3,2],['BCC {123}⟨111⟩',4,2]];
+$('cPre').innerHTML=CPRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+let csys=[];
+function count(){const pt=PF[$('cP').value],dt=DF[$('cD').value],planes=family(pt),dirs=family(dt);csys=gen(pt,dt);
+ const per=planes.map(p=>dirs.filter(d=>dot(p,d)===0).length),uni=per.every(x=>x===per[0]);
+ $('cBig').textContent=uni?`${planes.length} × ${per[0]} = ${csys.length}`:`${csys.length} systems`;
+ $('cSub').innerHTML=`${planes.length} distinct ${famP(pt)} planes (multiplicity ${planes.length*2} ÷ 2); ${dirs.length} distinct ${famD(dt)} directions, of which ${uni?per[0]:'a varying number'} lie in each plane.`;
+ CPRE.forEach((p,i)=>$('cPre').children[i].setAttribute('aria-pressed',PF[p[1]]===pt&&DF[p[2]]===dt));
+ const p0=planes[0];$('cTestH').innerHTML=`Test for plane ${P(p0)}`;
+ $('cTest').innerHTML=dirs.map(d=>{const v=dot(p0,d);return`<span class="${v===0?'y':'n'}">${D(d)} → ${v<0?'−'+(-v):v}</span>`}).join('');
+ let h='',last='';csys.forEach((x,i)=>{const k=x.p.join();if(k!==last){if(last)h+='</div>';h+=`<div class="lrow"><span class="lp">${P(x.p)}</span>`;last=k}h+=`<button type="button" class="chip" data-i="${i}">${D(x.d)}</button>`});
+ $('cList').innerHTML=csys.length?h+'</div>':'<p>No direction of this family lies in these planes, so this pair gives no slip systems.</p>'}
+$('cP').onchange=$('cD').onchange=count;
+$('cPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=CPRE[+b.dataset.i];$('cP').value=p[1];$('cD').value=p[2];count()};
+$('cList').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const x=csys[+b.dataset.i];
+ const pt=PF[$('cP').value].join(),dt=DF[$('cD').value].join(),key=pt==='1,1,1'&&dt==='1,1,0'?'fcc111':dt==='1,1,1'?{'1,1,0':'bcc110','1,1,2':'bcc112','1,2,3':'bcc123'}[pt]:null;
+ if(key){const i=VF[key].sys.findIndex(s=>s.p.join()===x.p.join()&&s.d.join()===x.d.join());setSys(key,i)}
+ else{const st=dt==='1,1,1'?'BCC':'FCC',G=GEO[st];Object.assign(view,{vf:st==='BCC'?'bcc110':'fcc111',vi:-1,st,s:x,L:null});view.pl=plane(x.p,G);view.sg=seg(x.d,view.pl);panel();render()}
+ $('viewer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+
+/* ---- densities ---- */
+const DENS=[['FCC',[['(100)',2],['(110)',1.414],['(111)',2.309]],[['[100]',1],['[110]',1.414],['[111]',.577]]],['BCC',[['(100)',1],['(110)',1.414],['(111)',.577]],[['[100]',1],['[110]',.707],['[111]',1.155]]]];
+$('dens').innerHTML=DENS.map(([st,pl,di])=>{const rows=(arr,u,d)=>{const m=Math.max(...arr.map(x=>x[1]));return arr.map(([l,v])=>`<div class="drow${v===m?' mx':''}${d?' d':''}"><span class="${d?'dr':'pl'}">${l}</span><span class="bar"><i style="width:${v/2.4*100}%"></i></span><span class="v">${v.toFixed(2)}${u}</span></div>`).join('')};
+ return`<div class="card"><h3>${st}</h3><div class="small">Planar density, atoms/a²</div><div class="dens">${rows(pl,'','')}</div><div class="small">Linear density, atoms/a</div><div class="dens">${rows(di,'',1)}</div></div>`}).join('');
+
+/* ---- Schmid ---- */
+const SF={fcc111:['FCC {111}⟨110⟩',VF.fcc111.sys],bcc110:['BCC {110}⟨111⟩',VF.bcc110.sys],bcc112:['BCC {112}⟨111⟩',VF.bcc112.sys],bcc123:['BCC {123}⟨111⟩',VF.bcc123.sys],
+ bccAll:['BCC all 48',[...VF.bcc110.sys,...VF.bcc112.sys,...VF.bcc123.sys]],hcpB:['HCP basal',HCP.filter(s=>s.g==='Basal')],hcpP:['HCP prismatic',HCP.filter(s=>s.g==='Prismatic')],hcpY:['HCP pyramidal',HCP.filter(s=>s.g==='Pyramidal')],hcpAll:['HCP all 12',HCP]};
+const MET=[['Custom'],['α-Iron (BCC)','bcc110',27.5,0],['Copper (FCC)','fcc111',.65,0],['Silver (FCC)','fcc111',.48,0],['Nickel (FCC)','fcc111',5.7,0],['Aluminium (FCC)','fcc111',.79,0],
+ ['Magnesium (HCP)','hcpB',.77,1.624],['Zinc (HCP)','hcpB',.18,1.856],['Cadmium (HCP)','hcpB',.58,1.886],['Titanium (HCP)','hcpP',13.7,1.587]];
+$('sFam').innerHTML=Object.entries(SF).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('sMet').innerHTML=MET.map((m,i)=>`<option value="${i}">${m[0]}${m[2]!=null?' (τ ≈ '+m[2]+' MPa)':''}</option>`).join('');
+let sCA=CA,srows=[];
+function applyMet(){const m=MET[$('sMet').value];if(m[1]){$('sFam').value=m[1];$('sCr').value=m[2];sCA=m[3]||CA}schmid()}
+function schmid(){const fk=$('sFam').value,hex=fk.startsWith('hcp');
+ $('sLT').hidden=!hex;$('sLlab').textContent=hex?'Loading axis [UVTW], T = −(U+V)':'Loading axis [uvw]';
+ const l1=+$('sL1').value||0,l2=+$('sL2').value||0,l3=+$('sL3').value||0;$('sLT').value=-(l1+l2);
+ const Lr=hex?[l1,l2,-(l1+l2),l3]:[l1,l2,l3],Lc=hex?hexD(Lr,sCA):Lr,sig=+$('sSig').value||0,cr=+$('sCr').value||0;
+ if(len(Lc)<EPS){$('sBig').textContent='—';$('sTop').textContent='Enter a non-zero loading axis.';$('sWork').innerHTML='';$('sRows').innerHTML='';return}
+ srows=SF[fk][1].map(s=>{const c=cart(s,sCA),cf=dot(c.n,Lc)/(len(c.n)*len(Lc)),cl=dot(c.b,Lc)/(len(c.b)*len(Lc));return{s,cf,cl,m:Math.abs(cf*cl)}}).sort((a,b)=>b.m-a.m);
+ const t=srows[0],nTop=srows.filter(r=>Math.abs(r.m-t.m)<1e-9).length;
+ $('sBig').textContent=t.m<EPS?'no slip':`${(cr/t.m).toFixed(cr/t.m<10?2:1)} MPa`;
+ $('sTop').innerHTML=t.m<EPS?'Every system has m = 0 for this axis: the crystal cannot slip on these systems.':`m<sub>max</sub> = ${t.m.toFixed(3)} on <span class="pl">${P(t.s.p)}</span><span class="dr">${D(t.s.d)}</span>${nTop>1?` and ${nTop-1} other equivalent system${nTop>2?'s':''} (multiple slip)`:''}.`;
+ const deg=x=>(Math.acos(Math.max(-1,Math.min(1,x)))*180/Math.PI).toFixed(1),q=v=>v.map(x=>x*x).reduce((a,b)=>a+b,0);
+ const c1=hex?`cos φ = ${t.cf.toFixed(3)}`:`cos φ = ${dot(t.s.p,Lr)} / (√${q(t.s.p)} · √${q(Lr)}) = ${t.cf.toFixed(3)}`,c2=hex?`cos λ = ${t.cl.toFixed(3)}`:`cos λ = ${dot(t.s.d,Lr)} / (√${q(t.s.d)} · √${q(Lr)}) = ${t.cl.toFixed(3)}`;
+ $('sWork').innerHTML=`<span class="ln">${c1}, φ = ${deg(t.cf)}°</span><span class="ln">${c2}, λ = ${deg(t.cl)}°</span><span class="ln">τ<sub>R</sub> = σ·m = ${sig} × ${t.m.toFixed(3)} = <b>${(sig*t.m).toFixed(2)} MPa</b> ${cr?(sig*t.m>=cr?'<span class="chk"><span class="y">≥ τ<sub>CRSS</sub>: slips</span></span>':'<span class="chk"><span class="n">&lt; τ<sub>CRSS</sub>: elastic</span></span>'):''}</span><span class="ln">σ<sub>y</sub> = τ<sub>CRSS</sub> / m<sub>max</sub> = ${cr} / ${t.m.toFixed(3)}</span>`;
+ $('sNote').textContent=hex?`HCP angles are computed from Cartesian vectors with c/a = ${sCA}.`:'';
+ $('sRows').innerHTML=`<div class="row rowh"><span>System</span><span>Schmid factor m</span><span class="v">m</span><span class="v tau">τR, MPa</span></div>`+srows.map((r,i)=>`<button type="button" class="row${Math.abs(r.m-t.m)<1e-9&&t.m>EPS?' top1':''}" data-i="${i}"><span><span class="pl">${P(r.s.p)}</span><span class="dr">${D(r.s.d)}</span></span><span class="bar"><i style="width:${r.m/.5*100}%"></i></span><span class="v">${r.m.toFixed(3)}</span><span class="v tau">${(sig*r.m).toFixed(2)}</span></button>`).join('')}
+['sL1','sL2','sL3','sSig','sCr'].forEach(id=>$(id).addEventListener('input',schmid));
+$('sFam').onchange=()=>{$('sMet').value=0;if(!$('sFam').value.startsWith('hcp'))sCA=CA;schmid()};$('sMet').onchange=applyMet;
+$('sRows').onclick=e=>{const b=e.target.closest('button.row');if(!b)return;const r=srows[+b.dataset.i],hex=r.s.hex,l1=+$('sL1').value||0,l2=+$('sL2').value||0,l3=+$('sL3').value||0;
+ setSys(r.s.vf,r.s.vi,{hex,v:hex?[l1,l2,-(l1+l2),l3]:[l1,l2,l3]});$('viewer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('sL1').value=0;$('sL2').value=1;$('sL3').value=0;$('sSig').value=52;$('sMet').value=1;applyMet();
+
+/* ---- metals table ---- */
+const BAR=v=>fmt(v,'{','}'),DIR=v=>fmt(v,'⟨','⟩');
+const MT=[['Copper','FCC','{111}⟨110⟩',12,'','Very ductile; no ductile-to-brittle transition'],['Aluminium','FCC','{111}⟨110⟩',12,'','Very ductile'],['Nickel','FCC','{111}⟨110⟩',12,'','Ductile'],
+ ['Silver, gold','FCC','{111}⟨110⟩',12,'','Very ductile'],['Lead','FCC','{111}⟨110⟩',12,'','Ductile, creeps at room temperature'],['γ-Iron (above 912 °C)','FCC','{111}⟨110⟩',12,'','Ductile; basis of austenitic steels'],
+ ['α-Iron','BCC','{110}, {112}, {123} ⟨111⟩',48,'','Ductile; becomes brittle at low temperature'],['Tungsten, molybdenum','BCC','{110}, {112} ⟨111⟩','12–24','','Brittle near room temperature'],['Chromium, niobium, tantalum','BCC','{110}, {112} ⟨111⟩','12–24','','Nb, Ta fairly ductile; Cr brittle'],
+ ['Magnesium','HCP',BAR([0,0,0,1])+DIR([1,1,-2,0])+' basal','3','1.624','Limited ductility; twinning helps'],['Zinc','HCP',BAR([0,0,0,1])+DIR([1,1,-2,0])+' basal','3','1.856','Limited ductility'],['Cadmium','HCP',BAR([0,0,0,1])+DIR([1,1,-2,0])+' basal','3','1.886','Limited ductility'],
+ ['Titanium (α)','HCP',BAR([1,0,-1,0])+DIR([1,1,-2,0])+' prismatic, plus basal and pyramidal','3 (+3 +6)','1.587','Reasonably ductile'],['Zirconium','HCP',BAR([1,0,-1,0])+DIR([1,1,-2,0])+' prismatic','3','1.593','Reasonably ductile'],['Beryllium','HCP',BAR([0,0,0,1])+DIR([1,1,-2,0])+' basal','3','1.568','Brittle']];
+$('mBody').innerHTML=MT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]||'–'}</td><td>${r[5]}</td></tr>`).join('');
+
+/* ---- HCP converter ---- */
+function hconv(){const u=+$('h3u').value||0,v=+$('h3v').value||0,w=+$('h3w').value||0;const f=[2*u-v,2*v-u,0,3*w];f[2]=-(f[0]+f[1]);
+ $('h3o').innerHTML=f.every(x=>x===0)?'—':D(reduce(f));
+ const U=+$('h4U').value||0,V=+$('h4V').value||0,W=+$('h4W').value||0,T=-(U+V);$('h4T').value=T;const g=[U-T,V-T,W];$('h4o').innerHTML=g.every(x=>x===0)?'—':D(reduce(g));
+ const h=+$('hph').value||0,k=+$('hpk').value||0,l=+$('hpl').value||0;$('hpo').innerHTML=P([h,k,-(h+k),l])}
+['h3u','h3v','h3w','h4U','h4V','h4W','hph','hpk','hpl'].forEach(id=>$(id).addEventListener('input',hconv));hconv();
+
+$('cP').value=2;$('cD').value=1;count();setSys('fcc111',0);
+}
+</script>
+<script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
