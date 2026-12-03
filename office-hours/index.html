@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ME Faculty Office Hours | The University of Jordan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: departmental datasheet — exact, calm, no decoration
+   IDEA: the printed timetable posted on the department notice board
+   PICTURE: a Sunday–Thursday week grid with each office-hour block placed at its true time
+   COLOUR and TYPE: cobalt title strip, white sheet, pale cobalt zones; Space Grotesk + Inter, Naskh for Arabic names
+   LAYOUT: strip with key figures, week grid, availability finder, per-faculty table */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#e7ebf7);--mute:light-dark(#55607a,#97a2bd);
+ --zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6ddf2,#262f4a);--cob:#1240e0;--cobt:light-dark(#1240e0,#7b97ff);
+ --blk:light-dark(#dfe6ff,#1c2a63);--blkb:light-dark(#1240e0,#7b97ff);--warn:light-dark(#a14b00,#ffb36b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.fig-n{font-family:"Space Grotesk",Inter,sans-serif}
+.ar{font-family:"Noto Naskh Arabic",serif;font-weight:500}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--cob);color:#fff}
+.strip h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.strip p{margin:0;color:#dfe6ff;max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;border-top:1px solid rgba(255,255,255,.35)}
+.figs div{padding:14px 16px 0 0}
+.fig-n{font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.1}
+.figs small{display:block;color:#dfe6ff;font-size:13px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);background:var(--zone)}
+.day{border-left:1px solid var(--line);padding-bottom:10px}.day:first-child{border-left:0}
+.day .hd{font:600 16px "Space Grotesk",sans-serif;padding:12px 12px;background:var(--cob);color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.day .hd small{font:500 12px Inter,sans-serif;color:#dfe6ff;white-space:nowrap}
+.slot{padding:10px 12px 0}
+.tm{font:600 15px "Space Grotesk",sans-serif;color:var(--cobt);white-space:nowrap;margin-bottom:4px}
+.b{display:block;width:100%;border:0;border-left:3px solid var(--blkb);background:var(--bg);border-radius:2px;padding:6px 8px;margin-bottom:4px;font:14px/1.3 Inter,sans-serif;cursor:pointer;color:var(--ink);text-align:left;min-height:32px}
+.b:focus-visible,.b.on{outline:2px solid var(--cobt);outline-offset:1px;background:var(--blk)}
+.b.dim{opacity:.25}
+.b em{font-style:normal;color:var(--mute);font-size:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+select,input{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--cobt);outline-offset:2px}
+button.k{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--cobt);background:transparent;color:var(--cobt);border-radius:4px;cursor:pointer}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.res li{background:var(--zone);border:1px solid var(--line);padding:10px 12px;border-radius:4px}
+.res b{display:block}.res span{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{font:600 13px Inter,sans-serif;color:var(--mute);background:var(--zone);position:sticky;top:0}
+th.s{cursor:pointer}
+td.t{white-space:nowrap}td.n{text-align:right;font-variant-numeric:tabular-nums}
+td .ar{display:block;color:var(--mute);font-size:14px}
+td .fl{display:block;color:var(--warn);font-size:12px}
+.tl{display:block;white-space:nowrap}
+.tl i{font-style:normal;color:var(--mute);font-size:12px;white-space:normal}
+td a.em{display:block;color:var(--cobt);font-size:13px;text-decoration:none;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+@media(max-width:820px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.day{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+ .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}
+ .stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.b{transition:opacity .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band strip"><div class="wrap">
+ <h1>Mechanical Engineering faculty office hours</h1>
+ <p>School of Engineering, The University of Jordan. Weekly office hours for all faculty members.</p>
+ <div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+ <h2>The week at a glance</h2>
+ <p class="sub">Office-hour slots for each day, grouped by time. Select a name to highlight that person's week.</p>
+ <div class="ctl">
+  <label>Highlight faculty<select id="who"><option value="">Everyone</option></select></label>
+ </div>
+ <div class="week" id="week"></div>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+ <h2>Who is holding office hours at a given time?</h2>
+ <p class="sub">Choose a day and time to list the faculty available then.</p>
+ <div class="ctl">
+  <label>Day<select id="fd"></select></label>
+  <label>Time<input id="ft" type="time" value="12:00" step="900"></label>
+ </div>
+ <ul class="res" id="res"></ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Office hours by faculty member</h2>
+ <p class="sub">Select a column heading to sort. Weekly totals are the sum of all listed slots.</p>
+ <div class="ctl"><label>Search by name<input id="q" type="search" placeholder="e.g. Hadidi"></label></div>
+ <div class="scroll"><table class="stack" id="tbl"><thead><tr>
+  <th class="s" data-k="name">Faculty member</th><th>Sunday</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th class="s" data-k="hrs" style="text-align:right">Hours/week</th>
+ </tr></thead><tbody></tbody></table></div>
+</div></section>
+
+
+
+<script>
+{
+const D=['Sunday','Monday','Tuesday','Wednesday','Thursday'];
+const F=[{"en": "Prof. Ahmad Al-Qaisia", "em": "alqaisia@ju.edu.jo", "s": [[0, "08:30", "10:30"], [1, "08:30", "11:30"], [2, "08:30", "10:30"], [3, "08:30", "11:30"], [4, "08:30", "10:30"]]}, {"en": "Prof. Ahmed Al-Salaymeh", "em": "salaymeh@ju.edu.jo", "s": [[0, "11:30", "12:30"], [2, "11:30", "13:30"]]}, {"en": "Dr. Ali Hadidi", "em": "ahadidi@ju.edu.jo", "s": [[0, "12:30", "13:30"], [2, "12:30", "13:30"], [4, "12:30", "13:30"], [1, "09:00", "10:00"], [3, "09:00", "10:00"]]}, {"en": "Prof. Ayman Almaaitah", "em": "a_almaaitah@ju.edu.jo", "s": [[0, "12:30", "13:30"], [2, "12:30", "13:30"], [3, "16:30", "17:30"], [4, "12:30", "13:30"]]}, {"en": "Prof. Bassem Al Bedoor", "em": "albedoor@ju.edu.jo", "s": [[0, "12:30", "13:30"], [1, "11:30", "12:30"], [2, "11:30", "12:30"], [3, "11:30", "12:30"]]}, {"en": "Dr. Hashem Alkhaldi", "em": "h.Alkhaldi@ju.edu.jo", "s": [[0, "14:30", "15:30"], [1, "11:30", "12:30"], [2, "14:30", "15:30"], [3, "11:30", "12:30"], [4, "14:30", "15:30"]]}, {"en": "Prof. Hamzeh Duwairi", "em": "duwairi@ju.edu.jo", "s": [[0, "09:30", "10:00"], [1, "11:30", "12:30"], [3, "11:30", "12:30"]]}, {"en": "Prof. Ibrahim Abualshaikh", "em": "i.abualshaikh@ju.edu.jo", "s": [[0, "11:30", "12:30"], [1, "10:00", "11:30"], [2, "11:30", "12:30"], [3, "10:00", "11:30"]]}, {"en": "Prof. Jamil Asfar", "em": "jasfar@ju.edu.jo", "s": [[0, "09:30", "10:00"], [1, "09:30", "10:30"], [2, "09:30", "10:00"], [0, "12:30", "13:30"], [2, "12:30", "13:30"]]}, {"en": "Prof. Jehad Yamin", "em": "yamin@ju.edu.jo", "s": [[1, "10:30", "11:30"], [3, "10:30", "11:30"]]}, {"en": "Prof. Mahmoud Irshidat", "em": "M.Irshidat@ju.edu.jo", "s": [[0, "09:30", "10:30"], [1, "15:30", "16:30"], [2, "09:30", "10:30"]]}, {"en": "Eng. Manar Al-Hajji", "em": "M.Hajji@ju.edu.jo", "s": [[0, "13:30", "14:30"], [1, "13:30", "14:30"], [2, "13:30", "14:30"], [4, "13:30", "14:30"]]}, {"en": "Prof. Mohammad Al Rbai", "em": "M.Alrbai@ju.edu.jo", "s": [[0, "11:00", "11:30"], [1, "11:00", "11:30"], [2, "11:00", "11:30"], [3, "11:00", "11:30"], [4, "11:00", "11:30"], [0, "12:30", "13:30"], [2, "12:30", "13:30"], [1, "13:00", "13:30"], [3, "13:00", "13:30"]]}, {"en": "Dr. Moudar Zgoul", "em": "m.zgoul@ju.edu.jo", "s": [[0, "11:30", "12:30"], [1, "11:30", "12:30"], [2, "11:30", "12:30"], [3, "11:30", "12:30"], [4, "11:30", "12:30"]]}, {"en": "Prof. Naser Al-Huniti", "em": "alhuniti@ju.edu.jo", "s": [[0, "14:30", "16:30"], [1, "11:30", "12:30"], [2, "14:30", "16:30"], [3, "11:30", "12:30"]]}, {"en": "Dr. Osaid Matar", "em": "O.Matar@ju.edu.jo", "s": [[0, "13:30", "14:30"], [2, "13:30", "14:30"], [4, "13:30", "14:30"]]}, {"en": "Prof. Osama Ayadi", "em": "o.ayadi@ju.edu.jo", "s": [[1, "11:30", "12:30"], [3, "11:30", "12:30"], [4, "14:30", "15:30"]]}, {"en": "Prof. Saleh Akour", "em": "akour@ju.edu.jo", "s": [[0, "12:30", "13:30"], [2, "12:30", "14:30"]]}];
+const m=t=>{const[h,mm]=t.split(':').map(Number);return h*60+mm};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>t;
+F.forEach((f,i)=>{f.i=i;f.hrs=f.s.reduce((a,s)=>a+(m(s[2])-m(s[1]))/60,0)});
+const tot=F.reduce((a,f)=>a+f.hrs,0),slots=F.reduce((a,f)=>a+f.s.length,0);
+const byDay=D.map((_,d)=>F.reduce((a,f)=>a+f.s.filter(s=>s[0]===d).reduce((b,s)=>b+(m(s[2])-m(s[1]))/60,0),0));
+const busiest=byDay.indexOf(Math.max(...byDay));
+document.getElementById('figs').innerHTML=[[F.length,'faculty members'],[tot.toFixed(1),'office hours per week in total'],[(tot/F.length).toFixed(1),'hours per person on average'],[D[busiest],byDay[busiest].toFixed(1)+' h — the best-covered day']].map(([n,l])=>`<div><div class="fig-n">${esc(n)}</div><small>${esc(l)}</small></div>`).join('');
+
+/* week by day: grouped by time range */
+const week=document.getElementById('week');
+const sur=f=>f.en.replace(/^(Prof\.|Dr\.|Eng\.)\s*/,'');
+week.innerHTML=D.map((dn,d)=>{
+ const g={};F.forEach(f=>f.s.forEach(s=>{if(s[0]===d){const k=s[1]+'–'+s[2];(g[k]=g[k]||[]).push({f,s})}}));
+ const ks=Object.keys(g).sort((x,y)=>m(x.slice(0,5))-m(y.slice(0,5))||m(x.slice(6))-m(y.slice(6)));
+ return `<div class="day"><div class="hd">${dn}<small>${byDay[d].toFixed(1)} h</small></div>`+ks.map(k=>`<div class="slot"><div class="tm">${k}</div><div>${g[k].map(({f,s})=>`<button class="b" data-i="${f.i}">${esc(sur(f))}${s[3]?` <em>(${esc(s[3])})</em>`:''}</button>`).join('')}</div></div>`).join('')+'</div>'}).join('');
+const who=document.getElementById('who');
+who.innerHTML+=F.map(f=>`<option value="${f.i}">${esc(f.en)}</option>`).join('');
+const hl=v=>{who.value=v;week.querySelectorAll('.b').forEach(b=>{b.classList.toggle('dim',v!==''&&b.dataset.i!==v);b.classList.toggle('on',v!==''&&b.dataset.i===v)})};
+who.addEventListener('change',()=>hl(who.value));
+week.addEventListener('click',e=>{const b=e.target.closest('.b');if(b)hl(who.value===b.dataset.i?'':b.dataset.i)});
+
+/* finder */
+const fd=document.getElementById('fd'),ft=document.getElementById('ft'),res=document.getElementById('res');
+fd.innerHTML=D.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+const find=()=>{const d=+fd.value,t=m(ft.value||'00:00');
+ const hit=[];F.forEach(f=>f.s.forEach(s=>{if(s[0]===d&&m(s[1])<=t&&t<m(s[2]))hit.push({f,s})}));
+ res.innerHTML=hit.length?hit.map(({f,s})=>`<li><b>${esc(f.en)}</b>${f.ar?`<span class="ar" dir="rtl">${esc(f.ar)}</span>`:""}<span style="display:block;margin-top:4px">${s[1]}–${s[2]}${s[3]?' · '+esc(s[3]):''}${f.loc?' · '+esc(f.loc):''}</span></li>`).join(''):`<li><b>No one is scheduled then.</b><span>Try another time; most office hours fall between 09:00 and 15:30.</span></li>`};
+fd.addEventListener('change',find);ft.addEventListener('input',find);find();
+
+/* table */
+const tb=document.querySelector('#tbl tbody'),q=document.getElementById('q');let sk='name',sd=1;
+const row=f=>`<tr><td><b>${esc(f.en)}</b>${f.ar?`<span class="ar" dir="rtl">${esc(f.ar)}</span>`:""}${f.em?`<a class="em" href="mailto:${esc(f.em)}">${esc(f.em.toLowerCase())}</a>`:''}${f.loc?`<span class="fl" style="color:var(--mute)">${esc(f.loc)}</span>`:''}${f.fl?`<span class="fl">${esc(f.fl)}</span>`:''}</td>`+
+ D.map((_,d)=>`<td class="t">${f.s.filter(s=>s[0]===d).map(s=>`<span class="tl">${s[1]}–${s[2]}${s[3]?` <i>(${esc(s[3])})</i>`:''}</span>`).join('')}</td>`).join('')+
+ `<td class="n">${f.hrs.toFixed(1)}</td></tr>`;
+const draw=()=>{const v=q.value.trim().toLowerCase();
+ const L=F.filter(f=>!v||f.en.toLowerCase().includes(v)||(f.ar||'').includes(v)).sort((a,b)=>sk==='hrs'?(a.hrs-b.hrs)*sd:a.en.replace(/^(Prof\.|Dr\.|Eng\.)\s*/,'').localeCompare(b.en.replace(/^(Prof\.|Dr\.|Eng\.)\s*/,''))*sd);
+ tb.innerHTML=L.length?L.map(row).join(''):'<tr><td colspan="7">No faculty member matches that search.</td></tr>'};
+document.querySelectorAll('th.s').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;sd=sk===k?-sd:(k==='hrs'?-1:1);sk=k;draw()}));
+q.addEventListener('input',draw);draw();
+}
+</script>
+<script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
