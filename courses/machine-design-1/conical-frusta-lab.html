@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conical frusta lab</title>
+<meta name="claude:search" content="Interactive teaching page on the conical frustum (pressure cone) model for member stiffness in bolted joints, Machine Design I. Students move sliders for bolt size, plate thicknesses, materials, cone half-angle and bearing diameter and watch the frusta, member stiffness, bolt stiffness and joint constant update. Includes a live joint force-deflection diagram, a frustum-versus-Wileman comparison chart, the derivation of the frustum stiffness formula and self-check questions. Engineering handbook style with steel-blue and orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#14202b,#e6edf3);--mute:light-dark(#566573,#9fb0bf);--line:light-dark(#d5dde4,#2a3a49);--card:light-dark(#f3f6f9,#16242f);--field:#2b5f87;--field2:#1f4868;--acc:#f26b1d;--bolt:light-dark(#8a96a3,#6d7a87);--good:#2f8f5b;--bad:#c63b2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0 0 .4em;font-weight:700}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px;font-weight:600}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}
+.m{font-family:"JetBrains Mono",monospace;font-size:14px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+section{padding:48px 0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--field);color:#fff;padding:28px 0 34px}
+header h1{font-size:clamp(34px,5vw,52px);margin-bottom:6px}
+header p.lead{max-width:780px;margin:0 0 20px;color:#dbe8f3}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#f7f9fb;border-radius:10px;padding:8px;color:#14202b}
+:root[data-theme=dark] .stage{background:#0f1a24;color:#e6edf3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stage{background:#0f1a24;color:#e6edf3}}
+#jsv{width:100%;height:460px;display:block}
+.ctl{background:var(--field2);border-radius:10px;padding:16px 16px 10px}
+.row{margin-bottom:14px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600}
+.row label output{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:600;color:#ffd2b5}
+.row small{display:block;color:#b9cfe0;font-size:13px;line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+select,button{font:16px "Source Serif 4",serif;min-height:40px;border-radius:7px;border:1px solid #6d90ad;background:#fff;color:#14202b;padding:4px 10px}
+button{cursor:pointer}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{background:transparent;color:#fff;border-color:#6d90ad;min-height:44px;font-size:15px;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+#ex{width:100%;background:#fff;font-weight:600;min-height:44px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{background:var(--field2);border-radius:10px;padding:10px 12px}
+.fig b{display:block;font:700 clamp(26px,3.4vw,36px)/1.05 "Barlow Condensed",sans-serif}
+.fig span{font-size:13.5px;color:#cfe0ee}
+.fig.hot b{color:#ffb98f}
+#note{margin-top:10px;font-size:14px;color:#dbe8f3}
+</style>
+<header>
+ <div class="w">
+  <h1>Conical frusta: how stiff are the clamped members?</h1>
+  <p class="lead">Under the bolt head and nut, compression spreads into the plates as two cones at a half-angle α. Each cone slice is a spring; the slices act in series. Move the sliders to see how geometry and material set the member stiffness k<sub>m</sub> and the joint constant C.</p>
+  <div class="hero">
+   <div>
+    <div class="stage"><svg id="jsv" role="img" aria-label="Cross-section of the bolted joint with the pressure frusta shaded"></svg></div>
+    <div class="figs">
+     <div class="fig hot"><b id="o-km">–</b><span>k<sub>m</sub>, member stiffness (kN/mm)</span></div>
+     <div class="fig"><b id="o-kb">–</b><span>k<sub>b</sub>, bolt stiffness (kN/mm)</span></div>
+     <div class="fig hot"><b id="o-C">–</b><span>C = k<sub>b</sub>/(k<sub>b</sub>+k<sub>m</sub>)</span></div>
+     <div class="fig"><b id="o-r">–</b><span>k<sub>m</sub>/k<sub>b</sub></span></div>
+    </div>
+    <p id="note"></p>
+   </div>
+   <div class="ctl">
+    <div class="row"><label>Joint type</label>
+     <div class="seg"><button id="tb" aria-pressed="true">Through bolt + nut</button><button id="tc" aria-pressed="false">Cap screw, tapped member</button></div></div>
+    <div class="row"><label for="sz">Bolt size (ISO coarse) <output id="v-sz"></output></label>
+     <select id="sz" style="width:100%"></select></div>
+    <div class="pair">
+     <div class="row"><label for="t1">t₁ <output id="v-t1"></output></label><input type="range" id="t1" min="3" max="60" step="1"><select id="m1" aria-label="Member 1 material" style="width:100%"></select></div>
+     <div class="row"><label for="t2">t₂ <output id="v-t2"></output></label><input type="range" id="t2" min="3" max="60" step="1"><select id="m2" aria-label="Member 2 material" style="width:100%"></select></div>
+    </div>
+    <div class="row"><label for="al">Cone half-angle α <output id="v-al"></output></label><input type="range" id="al" min="20" max="45" step="1"><small>Shigley uses 30°; reported values range from about 25° to 33°.</small></div>
+    <div class="row"><label for="dr">Bearing face D/d <output id="v-dr"></output></label><input type="range" id="dr" min="1.2" max="2.5" step="0.05"><small>1.5 ≈ washer face of a standard hex head or nut.</small></div>
+    <button id="ex">Load the lecture example (M12, 2 × 15 mm steel)</button>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:600;color:var(--mute)}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.bar{height:10px;border-radius:5px;background:var(--acc);min-width:2px}
+.bl{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:14px}
+.kv div{background:var(--card);border-radius:8px;padding:8px 10px;font-size:13.5px;color:var(--mute)}
+.kv b{display:block;color:var(--ink);font:600 20px "Barlow Condensed",sans-serif}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section>
+ <div class="w two">
+  <div>
+   <h2>Each slice of cone is a spring in series</h2>
+   <p>The grip is cut wherever a cone crosses a material interface or meets the other cone at mid-grip. Every piece is a frustum with its own thickness t, starting diameter D and modulus E, so</p>
+   <p class="m" style="font-size:16px">1/k<sub>m</sub> = Σ 1/k<sub>i</sub></p>
+   <p>The bars show each frustum's share of the total compliance: the softest piece dominates k<sub>m</sub>. Make one plate aluminium and watch its slices take over.</p>
+   <div id="bars"></div>
+  </div>
+  <div>
+   <table class="stack" id="tbl"><thead><tr><th>Frustum</th><th>Material</th><th>t (mm)</th><th>D (mm)</th><th>k<sub>i</sub> (kN/mm)</th></tr></thead><tbody></tbody></table>
+   <div class="kv" id="bk"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.chart{width:100%;height:320px;display:block}
+.ctl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:12px 0}
+.ctl2 label{display:flex;justify-content:space-between;font:600 18px "Barlow Condensed",sans-serif}
+.ctl2 output{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--acc)}
+.ctl2 select{border-color:var(--line);width:100%}
+#sepmsg{font-weight:600}
+</style>
+<section>
+ <div class="w two">
+  <div>
+   <h2>Why C matters: the joint diagram</h2>
+   <p>Preload F<sub>i</sub> stretches the bolt and squeezes the members. An external separating load P is then shared: the bolt gains only CP, the members lose (1 − C)P. Small C means a quiet bolt and better fatigue life.</p>
+   <div class="ctl2">
+    <div><label for="cl">Property class</label><select id="cl"><option>8.8</option><option selected>10.9</option><option>12.9</option></select></div>
+    <div><label for="fi">F<sub>i</sub> / F<sub>p</sub> <output id="v-fi"></output></label><input type="range" id="fi" min="0" max="100" step="1"></div>
+    <div><label for="pp">External load P <output id="v-pp"></output></label><input type="range" id="pp" min="0" max="100" step="0.5"></div>
+   </div>
+   <div class="kv" id="lk"></div>
+   <p id="sepmsg"></p>
+  </div>
+  <div><svg id="jd" class="chart" role="img" aria-label="Joint force-deflection diagram"></svg></div>
+ </div>
+</section>
+
+<section>
+ <div class="w two">
+  <div><svg id="sc" class="chart" role="img" aria-label="Member stiffness versus grip-to-diameter ratio"></svg></div>
+  <div>
+   <h2>The frustum model against FEA</h2>
+   <p>For two members of the same material, Wileman, Choudhury and Green fitted finite-element results with</p>
+   <p class="m" style="font-size:16px">k<sub>m</sub> = E d A e<sup>B d / l</sup></p>
+   <p>The chart plots the dimensionless stiffness k<sub>m</sub>/(Ed) against l/d for your current α, D/d and member-1 material. At α = 30° the two curves sit close together over the practical range, which is why the 30° cone is the standard choice. Push α away from 30° to see how sensitive the result is to that one assumption.</p>
+   <p id="wil" style="font-weight:600"></p>
+  </div>
+ </div>
+</section>
+
+<style>
+.steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--card);border-radius:10px;padding:14px 16px 14px 56px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--field);color:#fff;font:700 17px/28px "Barlow Condensed",sans-serif;text-align:center}
+.eq{font-family:"JetBrains Mono",monospace;font-size:14.5px;display:block;margin-top:6px;padding:8px 10px;background:var(--bg);border-radius:6px;overflow-x:auto}
+</style>
+<section>
+ <div class="w two">
+  <div>
+   <h2>Where the formula comes from</h2>
+   <ol class="steps">
+    <li>Take a thin slice dx at distance x from the bearing face. Its outer radius is x tan α + D/2 and the hole radius is d/2.
+     <span class="eq">A(x) = π[(x tanα + D/2)² − (d/2)²]<br>     = π(x tanα + (D+d)/2)(x tanα + (D−d)/2)</span></li>
+    <li>The slice shortens by dδ = P dx / (E A). Integrate over the frustum thickness t using partial fractions.
+     <span class="eq">δ = P/(πEd tanα) · ln[(2t tanα + D − d)(D + d) / ((2t tanα + D + d)(D − d))]</span></li>
+    <li>Stiffness is k = P/δ. This is Shigley Eq. (8-20) for one frustum.
+     <span class="eq">k = πEd tanα / ln[(2t tanα + D − d)(D + d) / ((2t tanα + D + d)(D − d))]</span></li>
+    <li>With α = 30° (tan α = 0.5774, 2 tan α = 1.155):
+     <span class="eq">k = 0.5774πEd / ln[(1.155t + D − d)(D + d) / ((1.155t + D + d)(D − d))]</span></li>
+    <li>Two identical members, each t = l/2, with D = 1.5d: two equal frusta in series, so k<sub>m</sub> = k/2.
+     <span class="eq">k<sub>m</sub> = 0.5774πEd / (2 ln[5(0.5774l + 0.5d) / (0.5774l + 2.5d)])</span></li>
+   </ol>
+  </div>
+  <div>
+   <h3>Assumptions to state in every solution</h3>
+   <ul>
+    <li>Linear elastic members; only the material inside the cone carries the clamp load.</li>
+    <li>The two cones are symmetric about mid-grip (l/2 or l′/2) and meet there.</li>
+    <li>The bearing face diameter D is the washer face, usually 1.5d. With washers, add their thickness to the grip and treat them as an extra layer.</li>
+    <li>For a cap screw in a tapped hole the effective grip is l′ = h + t₂/2 when t₂ &lt; d, or h + d/2 when t₂ ≥ d (Shigley Table 8-7).</li>
+    <li>Bolt stiffness here uses Shigley's procedure: L rounded up to the next 5 mm (check a standard-length table), L<sub>T</sub> = 2d + 6 for L ≤ 125 mm, then k<sub>b</sub> from the unthreaded and threaded lengths in series, steel bolt E = 207 GPa.</li>
+    <li>Moduli: steel 207, aluminium 71, copper 119, gray cast iron 100 GPa (Shigley Table 8-8).</li>
+   </ul>
+   <h3 style="margin-top:22px">Check yourself</h3>
+   <details><summary>Doubling the plate thickness of an equal-member steel joint: does k<sub>m</sub> halve?</summary><p>No. The cone widens with depth, so the extra material is stiffer per unit length than the first. Try 2 × 15 → 2 × 30 mm with M12: k<sub>m</sub> drops by much less than half.</p></details>
+   <details><summary>Member 1 steel, member 2 aluminium, same thickness. Which frustum controls?</summary><p>The aluminium slices: their E is about one third of steel's, so they hold most of the compliance (see the bars above) and C rises.</p></details>
+   <details><summary>Why would a designer pick a longer, reduced-shank bolt for a cylinder head?</summary><p>It lowers k<sub>b</sub>, so C falls and the bolt sees a smaller share of each pressure pulse, which improves fatigue life.</p></details>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{background:var(--field);color:#dbe8f3;padding:22px 0;font-size:14px}
+</style>
+<footer><div class="w">Dr Moudar H. Zgoul . Machine Design I · Mechanical Engineering, University of Jordan · Bolted joints: member stiffness (Shigley, Ch. 8). Values are computed live from the model; they are teaching values, not a substitute for joint testing.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MAT={st:{n:'Steel',E:207,A:.78715,B:.62873,c:'#7d93a8'},al:{n:'Aluminium',E:71,A:.79670,B:.63816,c:'#a9c7da'},cu:{n:'Copper',E:119,A:.79568,B:.63553,c:'#d39364'},ci:{n:'Gray cast iron',E:100,A:.77871,B:.61616,c:'#5d6670'}};
+const SZ=[[6,20.1],[8,36.6],[10,58.0],[12,84.3],[14,115],[16,157],[20,245],[24,353],[30,561],[36,817]];
+const SP={'8.8':600,'10.9':830,'12.9':970};
+const S={i:3,t1:15,t2:15,m1:'st',m2:'st',a:30,dr:1.5,type:'bolt',cls:'10.9',fi:75,P:20};
+const f=(x,n=0)=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n}):'–';
+const kfr=(E,d,t,D,ta)=>Math.PI*E*d*ta/Math.log(((2*t*ta+D-d)*(D+d))/((2*t*ta+D+d)*(D-d)));
+
+$('sz').innerHTML=SZ.map((s,i)=>`<option value="${i}">M${s[0]}</option>`).join('');
+const mo=Object.entries(MAT).map(([k,m])=>`<option value="${k}">${m.n} (${m.E} GPa)</option>`).join('');
+$('m1').innerHTML=mo;$('m2').innerHTML=mo;
+
+function calc(){
+ const [d,At]=SZ[S.i],ta=Math.tan(S.a*Math.PI/180),Dw=S.dr*d,Ad=Math.PI*d*d/4;
+ let l,layers,L;
+ if(S.type==='bolt'){l=S.t1+S.t2;layers=[{t:S.t1,m:S.m1},{t:S.t2,m:S.m2}];L=Math.ceil((l+0.9*d)/5)*5;}
+ else{l=S.t1+(S.t2<d?S.t2/2:d/2);layers=[{t:S.t1,m:S.m1},{t:l-S.t1,m:S.m2}];L=Math.ceil((S.t1+1.5*d)/5)*5;}
+ const LT=L<=125?2*d+6:L<=200?2*d+12:2*d+25;
+ const ld=Math.min(Math.max(0,L-LT),l),lt=l-ld;
+ const kb=Ad*At*207000/(Ad*lt+At*ld);
+ const el=[];let z=0;
+ for(const y of layers){const z0=z,z1=z+y.t;z=z1;
+  let a=Math.max(z0,0),b=Math.min(z1,l/2);if(b-a>1e-9)el.push({c:'top',m:y.m,z0:a,z1:b,t:b-a,D:Dw+2*a*ta});
+  a=Math.max(z0,l/2);b=Math.min(z1,l);if(b-a>1e-9)el.push({c:'bot',m:y.m,z0:a,z1:b,t:b-a,D:Dw+2*(l-b)*ta});}
+ el.forEach(e=>e.k=kfr(MAT[e.m].E*1000,d,e.t,e.D,ta));
+ const km=1/el.reduce((s,e)=>s+1/e.k,0),C=kb/(kb+km);
+ const kmW=S.m1===S.m2?MAT[S.m1].E*1000*d*MAT[S.m1].A*Math.exp(MAT[S.m1].B*d/l):NaN;
+ return{d,At,Ad,ta,Dw,l,L,LT,ld,lt,kb,km,C,el,kmW};
+}
+
+function joint(R){
+ const sv=$('jsv'),W=sv.clientWidth||600,H=sv.clientHeight||460;
+ const {d,ta,Dw,l,L,LT,el}=R,hh=0.65*d,lD=S.t1+S.t2;
+ const bot=S.type==='bolt'?Math.max(lD+0.9*d,L):Math.max(lD,L);
+ const Rmax=Dw/2+(l/2)*ta,Rp=Math.max(Rmax*1.2,1.6*d);
+ const sc=Math.min((W-140)/(2*Rp),(H-44)/(hh+bot));
+ const cx=48+Rp*sc,y0=20+hh*sc,X=x=>cx+x*sc,Y=z=>y0+z*sc;
+ const Rz=(e,z)=>Dw/2+(e.c==='top'?z:l-z)*ta;
+ let s='';
+ [{t:S.t1,m:S.m1,z:0},{t:S.t2,m:S.m2,z:S.t1}].forEach((p,i)=>{
+  s+=`<rect x="${X(-Rp)}" y="${Y(p.z)}" width="${2*Rp*sc}" height="${p.t*sc}" fill="${MAT[p.m].c}" fill-opacity=".38" stroke="currentColor" stroke-opacity=".55"/>`;
+  s+=`<text x="${X(-Rp)+6}" y="${Y(p.z+p.t/2)+5}" font-size="13" fill="currentColor">${i?'Member 2':'Member 1'} · ${MAT[p.m].n}</text>`;});
+ el.forEach((e,i)=>{const r0=Rz(e,e.z0),r1=Rz(e,e.z1),op=i%2?.42:.68;
+  for(const sg of[1,-1])s+=`<polygon points="${X(sg*d/2)},${Y(e.z0)} ${X(sg*r0)},${Y(e.z0)} ${X(sg*r1)},${Y(e.z1)} ${X(sg*d/2)},${Y(e.z1)}" fill="#f26b1d" fill-opacity="${op}" stroke="#f26b1d"/>`;
+  const zm=(e.z0+e.z1)/2;if(e.t*sc>13)s+=`<text x="${X(Rz(e,zm))+8}" y="${Y(zm)+5}" font-size="14" font-weight="700" fill="#c4500f" font-family="JetBrains Mono">k${i+1}</text>`;});
+ for(const sg of[1,-1])s+=`<path class="flow" d="M${X(sg*Dw/2)},${Y(0)} L${X(sg*Rmax)},${Y(l/2)} L${X(sg*Dw/2)},${Y(l)}" fill="none" stroke="#c4500f" stroke-width="2.2"/>`;
+ s+=`<line x1="${X(-Rp)}" x2="${X(Rp)}" y1="${Y(l/2)}" y2="${Y(l/2)}" stroke="currentColor" stroke-dasharray="6 5" stroke-opacity=".7"/>`;
+ s+=`<text x="${X(Rp)+4}" y="${Y(l/2)+4}" font-size="12.5" fill="currentColor">${S.type==='bolt'?'l/2':'l′/2'}</text>`;
+ if(S.type!=='bolt')s+=`<line x1="${X(-Rp)}" x2="${X(Rp)}" y1="${Y(l)}" y2="${Y(l)}" stroke="#c4500f" stroke-dasharray="3 4"/><text x="${X(Rp)+4}" y="${Y(l)+4}" font-size="12.5" fill="#c4500f">l′</text>`;
+ const bx=d/2,thr=Math.max(0,L-LT);
+ s+=`<rect x="${X(-0.75*d)}" y="${Y(-hh)}" width="${1.5*d*sc}" height="${hh*sc}" fill="var(--bolt)" stroke="currentColor"/>`;
+ s+=`<rect x="${X(-bx)}" y="${Y(0)}" width="${d*sc}" height="${L*sc}" fill="var(--bolt)" stroke="currentColor"/>`;
+ const p=Math.max(d/7,0.9);for(let z=thr;z<=L-0.2;z+=p)s+=`<line x1="${X(-bx)}" x2="${X(bx)}" y1="${Y(z)}" y2="${Y(z+p*0.5)}" stroke="currentColor" stroke-opacity=".45"/>`;
+ if(S.type==='bolt')s+=`<rect x="${X(-0.8*d)}" y="${Y(lD)}" width="${1.6*d*sc}" height="${0.9*d*sc}" fill="var(--bolt)" stroke="currentColor"/><text x="${X(0.8*d)+6}" y="${Y(lD+0.6*d)}" font-size="12.5" fill="currentColor">nut</text>`;
+ const gx=X(-Rp)-20;
+ s+=`<line x1="${gx}" x2="${gx}" y1="${Y(0)}" y2="${Y(l)}" stroke="currentColor"/><line x1="${gx-5}" x2="${gx+5}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor"/><line x1="${gx-5}" x2="${gx+5}" y1="${Y(l)}" y2="${Y(l)}" stroke="currentColor"/>`;
+ s+=`<text transform="translate(${gx-6},${Y(l/2)}) rotate(-90)" text-anchor="middle" font-size="13" fill="currentColor">${S.type==='bolt'?'l':'l′'} = ${f(l,1)} mm</text>`;
+ const ax=X(Dw/2),ay=Y(0),r=Math.min(34,l/2*sc*.8),a=S.a*Math.PI/180;
+ s+=`<line x1="${ax}" y1="${ay}" x2="${ax}" y2="${ay+r*1.3}" stroke="currentColor" stroke-dasharray="3 3"/>`;
+ s+=`<path d="M${ax},${ay+r} A${r},${r} 0 0 0 ${ax+r*Math.sin(a)},${ay+r*Math.cos(a)}" fill="none" stroke="currentColor"/>`;
+ s+=`<text x="${ax+r*1.15*Math.sin(a/2)+3}" y="${ay+r*1.15*Math.cos(a/2)+12}" font-size="14" font-weight="700" fill="currentColor">α</text>`;
+ s+=`<text x="${X(0.75*d)+6}" y="${Y(-hh/2)+4}" font-size="12.5" fill="currentColor">head, D = ${f(Dw,1)} mm</text>`;
+ sv.innerHTML=s;
+}
+
+function jd(R){
+ const sv=$('jd'),W=sv.clientWidth||520,H=sv.clientHeight||320,ml=52,mr=18,mt=16,mb=40;
+ const Fp=R.At*SP[S.cls],Fi=S.fi/100*Fp,P=S.P*1000,{kb,km,C}=R;
+ const db=Fi/kb,dm=Fi/km;let Fb=Fi+C*P,Fm=Fi-(1-C)*P,sep=Fm<0,x1;
+ if(sep){Fb=P;Fm=0;x1=P/kb}else x1=db+P/(kb+km);
+ const xm=Math.max(db+dm,x1,1e-4)*1.15,ym=Math.max(Fi,Fb,P,1)*1.2;
+ const X=x=>ml+x/xm*(W-ml-mr),Y=y=>H-mb-y/ym*(H-mt-mb);
+ let s=`<line x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor"/><line x1="${ml}" x2="${ml}" y1="${mt}" y2="${Y(0)}" stroke="currentColor"/>`;
+ const st=10**Math.floor(Math.log10(ym/1000/4)),yt=[1,2,5].map(m=>m*st).find(v=>ym/1000/v<=6)||st*10;
+ for(let v=yt;v*1000<ym;v+=yt)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v*1000)}" y2="${Y(v*1000)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(v*1000)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${f(v,v<1?1:0)}</text>`;
+ s+=`<text x="12" y="${mt+4}" font-size="12.5" fill="var(--mute)">kN</text><text x="${W-mr}" y="${H-8}" text-anchor="end" font-size="12.5" fill="var(--mute)">deflection δ (µm), max ${f(xm*1000,0)}</text>`;
+ const xb=Math.min(xm,ym/kb);s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xb)}" y2="${Y(kb*xb)}" stroke="var(--field)" stroke-width="2.5"/>`;
+ const xa=Math.max(0,db+dm-ym/km);s+=`<line x1="${X(db+dm)}" y1="${Y(0)}" x2="${X(xa)}" y2="${Y(km*(db+dm-xa))}" stroke="#7d93a8" stroke-width="2.5"/>`;
+ s+=`<text x="${X(xb*.55)-8}" y="${Y(kb*xb*.55)-8}" text-anchor="end" font-size="13" fill="var(--field)" font-weight="700">bolt, k<tspan baseline-shift="sub" font-size="10">b</tspan></text>`;
+ s+=`<text x="${X(db+dm)-4}" y="${Y(0)-8}" text-anchor="end" font-size="13" fill="#5f7891" font-weight="700">members, k<tspan baseline-shift="sub" font-size="10">m</tspan></text>`;
+ if(Fi>0)s+=`<line x1="${ml}" x2="${X(db)}" y1="${Y(Fi)}" y2="${Y(Fi)}" stroke="currentColor" stroke-dasharray="4 4"/><circle cx="${X(db)}" cy="${Y(Fi)}" r="4" fill="currentColor"/><text x="${ml+6}" y="${Y(Fi)-6}" font-size="12.5" fill="currentColor">F<tspan baseline-shift="sub" font-size="9">i</tspan></text>`;
+ if(P>0){s+=`<line x1="${X(x1)}" x2="${X(x1)}" y1="${Y(Fb)}" y2="${Y(Fm)}" stroke="#f26b1d" stroke-width="4"/><circle cx="${X(x1)}" cy="${Y(Fb)}" r="4.5" fill="var(--field)"/>`;
+  s+=`<text x="${X(x1)+8}" y="${Y((Fb+Fm)/2)+4}" font-size="14" font-weight="700" fill="#f26b1d">P</text><text x="${X(x1)+8}" y="${Y(Fb)-6}" font-size="12.5" fill="currentColor">F<tspan baseline-shift="sub" font-size="9">b</tspan></text>`;
+  if(!sep)s+=`<circle cx="${X(x1)}" cy="${Y(Fm)}" r="4.5" fill="#7d93a8"/><text x="${X(x1)+8}" y="${Y(Fm)+14}" font-size="12.5" fill="currentColor">F<tspan baseline-shift="sub" font-size="9">m</tspan></text>`;}
+ sv.innerHTML=s;
+ const n0=Fi/(P*(1-C)),nL=(SP[S.cls]*R.At-Fi)/(C*P);
+ $('lk').innerHTML=[['F<sub>p</sub> = A<sub>t</sub>S<sub>p</sub>',f(Fp/1000,1)+' kN'],['F<sub>i</sub>',f(Fi/1000,1)+' kN'],['F<sub>b</sub> = F<sub>i</sub> + CP',f(Fb/1000,1)+' kN'],['F<sub>m</sub> = F<sub>i</sub> − (1−C)P',f(Fm/1000,1)+' kN'],['n<sub>0</sub>, separation',P>0?f(n0,2):'∞'],['n<sub>L</sub>, load factor',P>0?f(nL,2):'∞']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ const m=$('sepmsg');
+ if(sep){m.textContent='Joint has separated: the members carry nothing and the bolt takes the full load P.';m.style.color='var(--bad)'}
+ else if(P>0&&nL<1){m.textContent='Bolt stress exceeds proof strength (n_L < 1). Reduce P or preload, or choose a larger or stronger bolt.';m.style.color='var(--bad)'}
+ else{m.textContent=P>0?`The bolt sees only ${f(C*100,1)} % of P; the rest unloads the members.`:'Set an external load P to see how it is shared.';m.style.color='var(--good)'}
+}
+
+function chart(R){
+ const sv=$('sc'),W=sv.clientWidth||520,H=sv.clientHeight||320,ml=50,mr=92,mt=16,mb=40,mat=MAT[S.m1];
+ const N=80,xs=[...Array(N)].map((_,i)=>0.5+i*(7.5/(N-1)));
+ const fr=xs.map(r=>kfr(1,1,r/2,S.dr,R.ta)/2),wl=xs.map(r=>mat.A*Math.exp(mat.B/r));
+ const cur=R.l/R.d,cy=R.km/(mat.E*1000*R.d);
+ const ym=Math.max(...fr,...wl,cy)*1.08;
+ const X=x=>ml+(x-0.5)/7.5*(W-ml-mr),Y=y=>H-mb-y/ym*(H-mt-mb);
+ let s='';
+ for(let v=0.5;v<ym;v+=0.5)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(1)}</text>`;
+ for(let v=1;v<=8;v++)s+=`<text x="${X(v)}" y="${H-mb+16}" text-anchor="middle" font-size="12" fill="var(--mute)">${v}</text>`;
+ s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor"/><text x="${W-mr}" y="${H-6}" text-anchor="end" font-size="12.5" fill="var(--mute)">grip ratio l/d</text><text x="8" y="${mt+2}" font-size="12.5" fill="var(--mute)">k<tspan baseline-shift="sub" font-size="9">m</tspan>/(Ed)</text>`;
+ const pl=(a,c,w,da)=>`<polyline points="${xs.map((x,i)=>X(x)+','+Y(a[i])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" ${da?'stroke-dasharray="6 4"':''}/>`;
+ s+=pl(wl,'var(--field)',2.4,1)+pl(fr,'#f26b1d',2.8);
+ s+=`<text x="${W-mr+6}" y="${Y(fr[N-1])+4}" font-size="12.5" fill="#c4500f" font-weight="700">frustum ${S.a}°</text><text x="${W-mr+6}" y="${Y(wl[N-1])+(wl[N-1]>fr[N-1]?-6:16)}" font-size="12.5" fill="var(--field)" font-weight="700">Wileman</text>`;
+ if(cur>=0.5&&cur<=8)s+=`<circle cx="${X(cur)}" cy="${Y(cy)}" r="6" fill="#f26b1d" stroke="var(--bg)" stroke-width="2"/><text x="${X(cur)}" y="${Y(cy)-12}" text-anchor="middle" font-size="12.5" fill="currentColor">your joint</text>`;
+ sv.innerHTML=s;
+ $('wil').textContent=Number.isFinite(R.kmW)?`Your joint: frustum ${f(R.km/1000,0)} kN/mm vs Wileman ${f(R.kmW/1000,0)} kN/mm (${f((R.km/R.kmW-1)*100,1)} %).`:'Wileman’s equation needs both members of the same material; set them equal to compare.';
+}
+
+function render(){
+ const R=calc();
+ $('v-sz').textContent=`d = ${R.d} mm, A_t = ${R.At} mm²`;
+ $('v-t1').textContent=S.t1+' mm';$('v-t2').textContent=S.t2+' mm';$('v-al').textContent=S.a+'°';$('v-dr').textContent=S.dr.toFixed(2);
+ $('o-km').textContent=f(R.km/1000,0);$('o-kb').textContent=f(R.kb/1000,0);$('o-C').textContent=f(R.C,3);$('o-r').textContent=f(R.km/R.kb,2);
+ let n=`Bolt length L = ${R.L} mm (rounded up), so ${f(R.ld,1)} mm unthreaded and ${f(R.lt,1)} mm threaded lie in the grip. The bolt carries ${f(R.C*100,1)} % of any external load.`;
+ if(S.type!=='bolt'&&S.t1+1.5*R.d>S.t1+S.t2)n+=' Note: the screw is longer than the tapped member; increase t₂.';
+ $('note').textContent=n;
+ const inv=R.el.reduce((s,e)=>s+1/e.k,0);
+ $('bars').innerHTML=R.el.map((e,i)=>{const sh=(1/e.k)/inv*100;return`<div class="bl"><span class="m">k${i+1}</span><div class="bar" style="width:${sh}%;${e.m!=='st'?'background:#2b5f87':''}"></div><span class="m">${f(sh,0)}%</span></div>`}).join('');
+ $('tbl').tBodies[0].innerHTML=R.el.map((e,i)=>`<tr><td>k${i+1} · ${e.c==='top'?'head cone':'nut cone'}</td><td>${MAT[e.m].n}</td><td>${f(e.t,2)}</td><td>${f(e.D,2)}</td><td>${f(e.k/1000,0)}</td></tr>`).join('');
+ $('bk').innerHTML=[['A<sub>d</sub> (mm²)',f(R.Ad,1)],['A<sub>t</sub> (mm²)',R.At],['L<sub>T</sub> (mm)',R.LT],['l<sub>d</sub> (mm)',f(R.ld,1)],['l<sub>t</sub> (mm)',f(R.lt,1)],['k<sub>m</sub> (kN/mm)',f(R.km/1000,0)]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ const Fp=R.At*SP[S.cls]/1000,pm=Math.max(5,Math.round(Fp*1.5));
+ const pp=$('pp');pp.max=pm;if(S.P>pm)S.P=pm;pp.value=S.P;
+ $('v-fi').textContent=S.fi+' %';$('v-pp').textContent=f(S.P,1)+' kN';
+ joint(R);jd(R);chart(R);
+}
+
+function sync(){$('sz').value=S.i;$('t1').value=S.t1;$('t2').value=S.t2;$('m1').value=S.m1;$('m2').value=S.m2;$('al').value=S.a;$('dr').value=S.dr;$('cl').value=S.cls;$('fi').value=S.fi;$('pp').value=S.P;
+ $('tb').setAttribute('aria-pressed',S.type==='bolt');$('tc').setAttribute('aria-pressed',S.type!=='bolt');}
+const on=(id,k,num)=>$(id).addEventListener('input',e=>{S[k]=num?+e.target.value:e.target.value;render()});
+on('sz','i',1);on('t1','t1',1);on('t2','t2',1);on('m1','m1');on('m2','m2');on('al','a',1);on('dr','dr',1);on('cl','cls');on('fi','fi',1);on('pp','P',1);
+$('tb').onclick=()=>{S.type='bolt';sync();render()};
+$('tc').onclick=()=>{S.type='cap';sync();render()};
+$('ex').onclick=()=>{Object.assign(S,{i:3,t1:15,t2:15,m1:'st',m2:'st',a:30,dr:1.5,type:'bolt',cls:'10.9',fi:75,P:20});sync();render()};
+sync();render();
+const ro=new ResizeObserver(()=>render());ro.observe($('jsv'));ro.observe($('jd'));
+}
+</script>
+<style>.flow{stroke-dasharray:8 6;animation:fl 1.2s linear infinite}@keyframes fl{to{stroke-dashoffset:-28}}</style>
+<script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Jacks Hold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workshop-manual clear, an engineer explaining to engineers; confident, no fluff
+   IDEA: a service-manual plate for a scissor jack: cutaway, callouts, a spec table, a warning strip
+   PICTURE: a live scissor jack under a car sill; crank it, let go, watch whether it holds
+   COLOUR and TYPE: white / jack red #c62828 / steel #56636b / safety yellow #f5b400; Archivo 800 + Archivo
+   LAYOUT: big mechanism with controls beside it, then the unrolled-thread ramp and efficiency curve, then hydraulic jacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15181a,#eceeef);--mute:light-dark(#5a646a,#9aa5ab);
+--red:light-dark(#c62828,#ef5350);--steel:light-dark(#56636b,#8d9aa2);--yel:#f5b400;--panel:light-dark(#f2f4f5,#1c2023);--line:light-dark(#d5dadd,#2e3439);
+--ok:light-dark(#1b7f3b,#4cc777);--bad:light-dark(#c62828,#ff6b6b);--fluid:light-dark(#d9a400,#c79600)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+p{max-width:68ch;margin:0 0 12px}.lede{font-size:18px;color:var(--mute)}
+.warn{height:10px;background:repeating-linear-gradient(-45deg,var(--yel) 0 14px,#15181a 14px 28px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+.stage{background:var(--panel);border-radius:14px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;height:auto}
+.verdict{position:absolute;left:14px;top:14px;padding:8px 14px;border-radius:8px;font-weight:800;color:#fff;background:var(--ok);font-size:15px}
+.verdict.bad{background:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+button,select{font:600 16px Archivo,system-ui,sans-serif;min-height:44px;border-radius:9px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer;touch-action:manipulation}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.ctl{display:grid;gap:12px}
+.row label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.row output{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--red)}
+input[type=range]{width:100%;height:32px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px;padding:0 12px;border-color:var(--line)}
+.spec{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.spec td{padding:7px 0;border-bottom:1px solid var(--line)}.spec td+td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:18px}
+.card{background:var(--panel);border-radius:14px;padding:18px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px;margin:8px 0}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--steel);transition:width .25s}
+.bar span{text-align:right;font-variant-numeric:tabular-nums}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.eq{font:15px/1.7 "Cambria Math",Georgia,serif;background:var(--panel);border-radius:10px;padding:14px 16px;overflow-x:auto}
+.note{font-size:13px;color:var(--mute)}
+.dark{background:#15181a;color:#eceeef}.dark .lede,.dark .note{color:#9aa5ab}
+.dark .card{background:#1f2427}.dark button{background:#15181a;color:#eceeef;border-color:#eceeef}.dark button.pri{background:#c62828;border-color:#c62828}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{grid-template-columns:7.5em minmax(0,1fr) 3.8em}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="warn"></div>
+<section class="band"><div class="wrap">
+<h1>Why a car jack doesn’t lower itself</h1>
+<p class="lede">The screw’s thread is a ramp wrapped around a cylinder, and the ramp is so shallow that friction is stronger than the load’s push to slide back down. Engineers call this a <b>self-locking</b> screw: it holds whenever the friction angle φ is larger than the lead angle λ.</p>
+
+<div class="hero">
+ <div>
+  <div class="stage">
+   <div class="verdict" id="verdict">Self-locking: holds</div>
+   <svg id="jack" viewBox="0 0 600 420" role="img" aria-label="Animated scissor jack lifting a car sill">
+    <defs>
+     <linearGradient id="gbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b98a0"/><stop offset="1" stop-color="#56636b"/></linearGradient>
+     <radialGradient id="gtire" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#3a3f43"/><stop offset="1" stop-color="#121416"/></radialGradient>
+    </defs>
+    <rect x="0" y="382" width="600" height="38" fill="#9aa1a6" opacity=".35"/>
+    <line x1="0" y1="382" x2="600" y2="382" stroke="#56636b" stroke-width="2"/>
+    <g id="car">
+     <path d="M-20 0 H620 V-150 H480 Q430 -230 330 -235 H150 Q60 -230 20 -150 H-20Z" fill="url(#gbody)"/>
+     <rect x="-20" y="-14" width="640" height="14" fill="#3b454b"/>
+     <path d="M30 -150 H470" stroke="#c9d1d5" stroke-width="3" opacity=".6"/>
+     <path d="M54 -6 A66 66 0 0 1 186 -6" fill="#1b1f22"/>
+    </g>
+    <g id="wheel"><circle r="56" fill="url(#gtire)"/><circle r="30" fill="#aab3b8"/><circle r="8" fill="#56636b"/>
+     <g id="spokes" stroke="#56636b" stroke-width="5"><line x1="-26" y1="0" x2="26" y2="0"/><line x1="0" y1="-26" x2="0" y2="26"/></g></g>
+    <rect x="250" y="372" width="100" height="10" rx="2" fill="#7d1b1b"/>
+    <g id="arms" stroke="var(--red)" stroke-width="13" stroke-linecap="round"></g>
+    <line id="screw" stroke="#cfd5d8" stroke-width="9"/>
+    <line id="thread" stroke="#56636b" stroke-width="9" stroke-dasharray="3 4"/>
+    <g id="pins" fill="#2b3135"></g>
+    <rect id="saddle" width="46" height="12" rx="3" fill="#7d1b1b"/>
+    <g id="crank"><circle r="13" fill="#2b3135"/><line id="crankArm" x1="0" y1="0" x2="0" y2="-34" stroke="#2b3135" stroke-width="6" stroke-linecap="round"/></g>
+    <g font-family="Archivo,sans-serif" font-size="14" font-weight="600" fill="var(--ink)">
+     <text id="lblScrew" text-anchor="middle">lead screw</text>
+     <text id="lblF" text-anchor="middle" fill="var(--red)"></text>
+    </g>
+   </svg>
+   <div class="btns">
+    <button class="pri" id="up" aria-label="Hold to crank the jack up">Hold to crank up</button>
+    <button id="down">Hold to wind down</button>
+    <button id="reset">Reset</button>
+   </div>
+  </div>
+  <p class="note" style="margin-top:8px">Let go of the handle and watch. The load pushes the jack closed with a screw force F = W / tan θ, so the screw is loaded hardest when the jack is low.</p>
+ </div>
+
+ <div class="ctl">
+  <div class="presets" id="presets"></div>
+  <div class="row"><label for="mu">Thread friction μ <output id="muO"></output></label><input id="mu" type="range" min="0.003" max="0.3" step="0.001"></div>
+  <div class="row"><label for="p">Pitch p <output id="pO"></output></label><input id="p" type="range" min="1" max="12" step="0.5"></div>
+  <div class="row"><label for="n">Number of thread starts <output id="nO"></output></label><input id="n" type="range" min="1" max="4" step="1"></div>
+  <div class="row"><label for="d">Mean diameter d<sub>m</sub> <output id="dO"></output></label><input id="d" type="range" min="8" max="30" step="1"></div>
+  <div class="row"><label for="W">Load on jack W <output id="WO"></output></label><input id="W" type="range" min="1" max="15" step="0.5"></div>
+  <div class="row"><label for="v">Vibration (share of friction lost) <output id="vO"></output></label><input id="v" type="range" min="0" max="90" step="5"></div>
+  <div class="row"><label for="th">Thread form</label>
+   <select id="th"><option value="0">Square (2α = 0°)</option><option value="15" selected>Trapezoidal (2α = 30°)</option><option value="14.5">Acme (2α = 29°)</option></select></div>
+  <table class="spec" aria-label="Computed values"><tbody id="spec"></tbody></table>
+ </div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Unroll one turn of thread and it becomes a ramp</h2>
+<p>One full turn advances the nut by the lead L = n·p and travels the circumference π·d<sub>m</sub>. The load sits on that ramp like a block on a slope. It slides back only if the slope (tan λ) beats the friction available (μ′ = μ / cos α).</p>
+<div class="two">
+ <div class="card">
+  <svg id="ramp" viewBox="0 0 480 230" style="width:100%;height:auto" role="img" aria-label="Block on an inclined plane representing the unwrapped thread"></svg>
+  <div class="bar"><b>Slope, tan λ</b><i id="bS"></i><span id="vS"></span></div>
+  <div class="bar"><b>Friction, μ′</b><i id="bF" style="background:var(--red)"></i><span id="vF"></span></div>
+  <p class="note" style="margin:6px 0 0">Ramp angle drawn ×4 so a 3° thread is visible.</p>
+ </div>
+ <div class="card">
+  <b>Efficiency against lead angle</b>
+  <div class="fig"><svg id="eff" aria-label="Screw efficiency curve with self-locking region shaded"></svg></div>
+  <p class="note" style="margin:6px 0 0">Shaded: self-locking range (λ &lt; φ). A self-locking square-thread screw is always below 50% efficient, which is the price of holding.</p>
+ </div>
+</div>
+<h2 style="margin-top:32px">The equations behind the page</h2>
+<div class="eq">tan λ = L / (π d<sub>m</sub>), &nbsp; L = n p, &nbsp; μ′ = μ / cos α, &nbsp; φ = arctan μ′<br>
+Torque to raise: T<sub>R</sub> = (F d<sub>m</sub>/2) · (L + π μ′ d<sub>m</sub>) / (π d<sub>m</sub> − μ′ L)<br>
+Torque to lower: T<sub>L</sub> = (F d<sub>m</sub>/2) · (π μ′ d<sub>m</sub> − L) / (π d<sub>m</sub> + μ′ L)<br>
+Self-locking ⇔ T<sub>L</sub> &gt; 0 ⇔ π μ′ d<sub>m</sub> &gt; L ⇔ φ &gt; λ<br>
+Efficiency: e = F L / (2π T<sub>R</sub>) &nbsp;&nbsp; Scissor geometry: F = W / tan θ</div>
+<p class="note" style="margin-top:8px">Collar or thrust-bearing friction is left out. It adds to both T<sub>R</sub> and T<sub>L</sub>, so a real jack is a little more secure than shown. Vibration can briefly cut thread friction, which is why screws that hold statically can creep on a vibrating machine. Never work under a car held only by a jack: use axle stands.</p>
+</div></section>
+
+<section class="band dark"><div class="wrap">
+<h2>Hydraulic bottle jacks hold for a different reason</h2>
+<p class="lede">There is no friction ramp. A one-way <b>check valve</b> lets oil into the ram but not back out. The load pressurises the oil, and that pressure pushes the ball harder onto its seat. The jack comes down only when you open the release valve.</p>
+<div class="two">
+ <div class="card">
+  <svg id="hyd" viewBox="0 0 460 260" style="width:100%;height:auto" role="img" aria-label="Hydraulic jack with pump, check valve, ram and release valve"></svg>
+  <div class="btns" style="border:0;padding:12px 0 0">
+   <button class="pri" id="pump">Pump stroke</button>
+   <button id="rel" aria-pressed="false">Open release valve</button>
+  </div>
+ </div>
+ <div>
+  <p><b>Pump stroke.</b> The small plunger pressurises oil, which lifts the check-valve ball and flows into the ram. With a plunger-to-ram area ratio of 1:20, a 250 N push holds up 5 kN.</p>
+  <p><b>Holding.</b> Ram pressure is higher than pump pressure, so the ball stays seated. Seal leakage is the only way down, which is why a worn jack slowly sinks.</p>
+  <p><b>Release.</b> Turning the release screw opens a path from the ram back to the reservoir, and the weight pushes the oil out.</p>
+ </div>
+</div>
+</div></section>
+<div class="warn"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), D2R=Math.PI/180;
+const S={mu:.15,p:2,n:1,d:12,W:5,v:0,th:15};
+const presets=[["Typical scissor jack",{mu:.15,p:2,n:1,d:12,W:5,v:0,th:15}],["Greased fine thread",{mu:.08,p:1.5,n:1,d:14,W:5,v:0,th:15}],
+ ["Fast 4-start thread",{mu:.12,p:6,n:4,d:12,W:5,v:0,th:15}],["Ball screw",{mu:.005,p:5,n:1,d:16,W:5,v:0,th:0}],["Vibrating workshop",{mu:.12,p:3,n:1,d:12,W:5,v:70,th:15}]];
+$('presets').innerHTML=presets.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+const ids=['mu','p','n','d','W','v','th'];
+function syncInputs(){ids.forEach(k=>$(k).value=S[k]);}
+function calc(){
+ const a=S.th*D2R, mue=S.mu*(1-S.v/100)/Math.cos(a), L=S.n*S.p, dm=S.d, F=S.W*1000/Math.tan(J.th);
+ const lam=Math.atan(L/(Math.PI*dm)), phi=Math.atan(mue);
+ const TR=F*dm/2000*(L+Math.PI*mue*dm)/(Math.PI*dm-mue*L);
+ const TL=F*dm/2000*(Math.PI*mue*dm-L)/(Math.PI*dm+mue*L);
+ const e=F*L/1000/(2*Math.PI*TR);
+ return {mue,L,lam,phi,TR,TL,e,F,lock:TL>0};
+}
+const J={th:16*D2R,min:12*D2R,max:52*D2R,vel:0,mode:'idle',rot:0};
+const A=118,BX=300,BY=372;
+function drawJack(r){
+ const c=Math.cos(J.th),s=Math.sin(J.th),Lx=BX-A*c,Rx=BX+A*c,Y=BY-A*s,TY=BY-2*A*s;
+ const jit=r.lock?0:0, vib=S.v>0?(Math.random()-.5)*S.v/40:0;
+ $('arms').innerHTML=`<line x1="${BX}" y1="${BY}" x2="${Lx}" y2="${Y}"/><line x1="${BX}" y1="${BY}" x2="${Rx}" y2="${Y}"/><line x1="${Lx}" y1="${Y}" x2="${BX}" y2="${TY}"/><line x1="${Rx}" y1="${Y}" x2="${BX}" y2="${TY}"/>`;
+ $('pins').innerHTML=[[BX,BY],[Lx,Y],[Rx,Y],[BX,TY]].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="7"/>`).join('');
+ for(const k of ['screw','thread']){const l=$(k);l.setAttribute('x1',Lx-14);l.setAttribute('x2',Rx+48);l.setAttribute('y1',Y);l.setAttribute('y2',Y);}
+ $('thread').setAttribute('stroke-dashoffset',(J.rot*1.2).toFixed(1));
+ $('crank').setAttribute('transform',`translate(${Rx+54},${Y})`);$('crankArm').setAttribute('transform',`rotate(${J.rot*8})`);
+ $('saddle').setAttribute('x',BX-23);$('saddle').setAttribute('y',TY-12);
+ const sill=TY-12+vib;$('car').setAttribute('transform',`translate(0,${sill})`);
+ const wy=Math.min(sill+31,382-56);$('wheel').setAttribute('transform',`translate(120,${wy})`);
+ $('lblScrew').setAttribute('x',(Lx+Rx)/2-60);$('lblScrew').setAttribute('y',Y+28);
+ $('lblF').setAttribute('x',(Lx+Rx)/2+60);$('lblF').setAttribute('y',Y+28);$('lblF').textContent=`F = ${(r.F/1000).toFixed(1)} kN`;
+}
+function spec(r){
+ const rows=[["Arm angle θ",(J.th/D2R).toFixed(1)+"°"],["Screw force F",(r.F/1000).toFixed(1)+" kN"],["Lead L = n·p",r.L.toFixed(1)+" mm"],
+  ["Lead angle λ",(r.lam/D2R).toFixed(2)+"°"],["Friction angle φ",(r.phi/D2R).toFixed(2)+"°"],["Torque to raise",r.TR.toFixed(1)+" N·m"],
+  [r.lock?"Torque to lower (you supply)":"Back-driving torque (load supplies)",Math.abs(r.TL).toFixed(1)+" N·m"],["Efficiency e",(r.e*100).toFixed(0)+"%"]];
+ $('spec').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');
+ const v=$('verdict');v.textContent=r.lock?`Self-locking: holds (φ − λ = ${((r.phi-r.lam)/D2R).toFixed(1)}°)`:`Not self-locking: back-drives`;v.className='verdict'+(r.lock?'':' bad');
+}
+function ramp(r){
+ const k=4,ang=Math.min(r.lam*k,40*D2R),x0=30,y0=200,len=420,x1=x0+len,y1=y0-len*Math.tan(ang);
+ const t=.55,bx=x0+len*t,by=y0-len*t*Math.tan(ang),deg=-ang/D2R;
+ const m=Math.max(Math.tan(r.lam),r.mue,.05),sc=110/m;
+ const sl=Math.tan(r.lam)*sc,fr=r.mue*sc;
+ $('ramp').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+ <path d="M${x0} ${y0} L${x1} ${y0} L${x1} ${y1}Z" fill="var(--steel)" opacity=".35"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--steel)" stroke-width="3"/>
+ <path d="M${x0+70} ${y0} A70 70 0 0 0 ${x0+70*Math.cos(ang)} ${y0-70*Math.sin(ang)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+ <text x="${x0+80}" y="${y0-6}" font-size="15" font-weight="600" fill="var(--ink)">λ</text>
+ <text x="${x0+150}" y="${y0+22}" font-size="13" fill="var(--mute)">π·dₘ (one turn)</text><text x="${x1-6}" y="${y0+22}" text-anchor="end" font-size="13" fill="var(--mute)">L</text>
+ <g transform="translate(${bx},${by}) rotate(${deg})"><rect x="-26" y="-40" width="52" height="40" rx="4" fill="#7d1b1b"/>
+ <line x1="-30" y1="-20" x2="${-30-sl}" y2="-20" stroke="var(--steel)" stroke-width="5" marker-end="url(#ah)"/>
+ <line x1="30" y1="-20" x2="${30+fr}" y2="-20" stroke="var(--red)" stroke-width="5" marker-end="url(#ah)"/></g>
+ <text x="16" y="24" font-size="13" fill="var(--steel)" font-weight="600">grey: load pulling down the ramp</text><text x="16" y="42" font-size="13" fill="var(--red)" font-weight="600">red: friction available to resist</text>`;
+ const mx=Math.max(Math.tan(r.lam),r.mue);
+ $('bS').style.width=(Math.tan(r.lam)/mx*100)+'%';$('bF').style.width=(r.mue/mx*100)+'%';
+ $('vS').textContent=Math.tan(r.lam).toFixed(3);$('vF').textContent=r.mue.toFixed(3);
+}
+const es=$('eff');let last=null;
+function eff(){const r=last;if(!r)return;const W=es.clientWidth,H=es.clientHeight;if(!W)return;
+ const pl=40,pr=12,pt=12,pb=34,w=W-pl-pr,h=H-pt-pb,X=l=>pl+l/45*w,Y=e=>pt+h-e*h;
+ let d='';for(let l=.2;l<=45;l+=.4){const lr=l*D2R,e=Math.max(0,Math.tan(lr)*(1-r.mue*Math.tan(lr))/(Math.tan(lr)+r.mue));d+=(d?'L':'M')+X(l).toFixed(1)+' '+Y(e).toFixed(1);}
+ const ph=Math.min(r.phi/D2R,45),ld=Math.min(r.lam/D2R,45),lr=r.lam,ec=Math.tan(lr)*(1-r.mue*Math.tan(lr))/(Math.tan(lr)+r.mue);
+ const ticks=W<520?[0,45]:[0,15,30,45];
+ es.innerHTML=`<rect x="${X(0)}" y="${pt}" width="${X(ph)-X(0)}" height="${h}" fill="var(--ok)" opacity=".14"/>
+ <line x1="${pl}" y1="${Y(.5)}" x2="${pl+w}" y2="${Y(.5)}" stroke="var(--mute)" stroke-dasharray="4 4"/>
+ <line x1="${pl}" y1="${pt+h}" x2="${pl+w}" y2="${pt+h}" stroke="var(--mute)"/><line x1="${pl}" y1="${pt}" x2="${pl}" y2="${pt+h}" stroke="var(--mute)"/>
+ ${ticks.map(t=>`<text x="${X(t)}" y="${pt+h+18}" font-size="13" text-anchor="middle" fill="var(--mute)">${t}°</text>`).join('')}
+ ${[0,.5,1].map(t=>`<text x="${pl-6}" y="${Y(t)+4}" font-size="13" text-anchor="end" fill="var(--mute)">${t*100}%</text>`).join('')}
+ <text x="${pl+w}" y="${pt+h+30}" font-size="13" text-anchor="end" fill="var(--mute)">lead angle λ</text>
+ <path d="${d}" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+ <circle cx="${X(ld)}" cy="${Y(Math.max(0,ec))}" r="7" fill="var(--yel)" stroke="var(--ink)" stroke-width="2"/>
+ <text x="${X(ph)+6}" y="${pt+16}" font-size="13" fill="var(--ok)" font-weight="600">φ = ${(r.phi/D2R).toFixed(1)}°</text>`;}
+const effRO=new ResizeObserver(eff);effRO.observe(es);
+function update(){ids.forEach(k=>{S[k]=+$(k).value});
+ $('muO').textContent=S.mu.toFixed(3);$('pO').textContent=S.p+' mm';$('nO').textContent=S.n;$('dO').textContent=S.d+' mm';$('WO').textContent=S.W+' kN';$('vO').textContent=S.v+'%';
+ last=calc();spec(last);ramp(last);eff();drawJack(last);}
+ids.forEach(k=>$(k).addEventListener('input',update));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,presets[b.dataset.i][1]);syncInputs();J.vel=0;update();});
+const hold=(id,m)=>{const b=$(id),on=e=>{e.preventDefault();J.mode=m;},off=()=>{if(J.mode===m)J.mode='idle';};
+ b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off));
+ b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')on(e)});b.addEventListener('keyup',off);};
+hold('up','up');hold('down','down');
+$('reset').addEventListener('click',()=>{J.th=16*D2R;J.vel=0;J.mode='idle';update();});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0=performance.now();
+function tick(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;const r=calc();
+ if(J.mode==='up'&&J.th<J.max){J.th=Math.min(J.max,J.th+.35*dt);J.rot+=60*dt;J.vel=0;}
+ else if(J.mode==='down'&&J.th>J.min){J.th=Math.max(J.min,J.th-.35*dt);J.rot-=60*dt;J.vel=0;}
+ else if(J.mode==='idle'&&!r.lock&&J.th>J.min){J.vel+=(-r.TL)*.004*dt;J.th=Math.max(J.min,J.th-J.vel*dt);J.rot-=J.vel*170*dt;if(J.th<=J.min)J.vel=0;}
+ last=r;drawJack(r);if(J.mode!=='idle'||J.vel)spec(r);
+ requestAnimationFrame(tick);}
+syncInputs();update();requestAnimationFrame(tick);
+
+/* hydraulic jack */
+const H={ram:30,plunger:0,open:false,flow:0};
+function hyd(){const ramTop=150-H.ram,bal=H.flow>0?-8:0;
+ $('hyd').innerHTML=`<rect x="20" y="70" width="90" height="150" rx="6" fill="none" stroke="#8d9aa2" stroke-width="3"/><rect x="23" y="120" width="84" height="97" fill="var(--fluid)" opacity=".75"/>
+ <text x="65" y="60" fill="#9aa5ab" font-size="13" text-anchor="middle">reservoir</text>
+ <rect x="140" y="${80+H.plunger}" width="22" height="80" fill="#cfd5d8"/><rect x="134" y="150" width="34" height="70" rx="4" fill="none" stroke="#8d9aa2" stroke-width="3"/>
+ <rect x="137" y="${Math.max(160,152+H.plunger)}" width="28" height="${220-Math.max(160,152+H.plunger)-3}" fill="var(--fluid)"/>
+ <text x="151" y="70" fill="#9aa5ab" font-size="13" text-anchor="middle">pump</text>
+ <rect x="168" y="196" width="112" height="14" fill="var(--fluid)"/>
+ <circle cx="214" cy="${203+bal}" r="9" fill="#f5b400" stroke="#15181a" stroke-width="2"/><path d="M226 192 L226 214" stroke="#8d9aa2" stroke-width="3"/>
+ <text x="214" y="236" fill="#f5b400" font-size="13" text-anchor="middle" font-weight="600">check valve</text>
+ <rect x="280" y="40" width="110" height="182" rx="6" fill="none" stroke="#8d9aa2" stroke-width="3"/>
+ <rect x="283" y="${ramTop+20}" width="104" height="${199-ramTop}" fill="var(--fluid)"/>
+ <rect x="292" y="${ramTop-60}" width="86" height="80" fill="#cfd5d8"/><rect x="300" y="${ramTop-72}" width="70" height="12" fill="#c62828"/>
+ <text x="335" y="${ramTop-14}" fill="#15181a" font-size="13" text-anchor="middle" font-weight="600">ram</text>
+ <path d="M390 205 H430 V245 H65 V220" fill="none" stroke="${H.open?'var(--fluid)':'#3a4146'}" stroke-width="10"/>
+ <circle cx="430" cy="225" r="11" fill="${H.open?'#4cc777':'#c62828'}"/><text x="430" y="195" fill="#9aa5ab" font-size="13" text-anchor="middle">release</text>`;}
+$('pump').addEventListener('click',()=>{if(H.open)return;let k=0;const step=()=>{k++;H.plunger=k<10?k*5:Math.max(0,(20-k)*5);H.flow=k<10?1:0;if(k<10)H.ram=Math.min(120,H.ram+1.2);hyd();if(k<20)setTimeout(step,reduce?0:30);else{H.flow=0;hyd();}};step();});
+$('rel').addEventListener('click',()=>{H.open=!H.open;$('rel').setAttribute('aria-pressed',H.open);$('rel').textContent=H.open?'Close release valve':'Open release valve';
+ const sink=()=>{if(!H.open||H.ram<=0)return;H.ram=Math.max(0,H.ram-1.5);hyd();setTimeout(sink,30)};sink();});
+hyd();
+}
+</script>
+<script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
