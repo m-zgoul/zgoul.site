@@ -28,7 +28,11 @@ window.COURSES = {
       { title: "Fatigue Failure Criteria", url: "https://8jga7zsxpb4ma1p0utfvr1san4o2ujpm.pastehtml.dev/", type: "Interactive lecture", topic: "Fatigue",
         desc: "Failure criteria for fluctuating stresses in fatigue design." },
       { title: "Shaft Design: Static and Fatigue", url: "https://h0glbbpf6dysqh5igr3en5k1yufbbeon.pastehtml.dev/", type: "Interactive lecture", topic: "Shafts",
-        desc: "Applying static and fatigue failure criteria to shaft design." }
+        desc: "Applying static and fatigue failure criteria to shaft design." },
+      { title: "Why Jacks Hold: Power Screws and Self-Locking", url: "/courses/machine-design-1/why-jacks-hold.html", type: "Interactive lab", topic: "Screws & fasteners",
+        desc: "Crankable scissor jack showing when a power screw self-locks (φ > λ), the unrolled-thread ramp, raise/lower torque, efficiency curve and hydraulic jacks." },
+      { title: "Conical Frusta Lab: Member Stiffness in Bolted Joints", url: "/courses/machine-design-1/conical-frusta-lab.html", type: "Interactive lab", topic: "Screws & fasteners",
+        desc: "Pressure-cone model for km: bolt size, plates, materials and cone angle, joint constant C, force-deflection diagram, Wileman comparison and derivation." }
     ]
   },
 
