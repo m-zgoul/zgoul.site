@@ -58,7 +58,11 @@ window.COURSES = {
       { title: "Slip Systems Explorer", url: "/courses/materials-science/slip-systems.html", type: "Interactive lab", topic: "Dislocations & strengthening",
         desc: "Turnable FCC, BCC and HCP cells with slip planes and directions, a slip-system counting tool, packing densities and a Schmid's-law calculator." },
       { title: "Phase Diagrams: From Elements to Iron-Carbon", url: "https://3ybse1mr161elkacztkh3ic94iggbimj.pastehtml.dev/", type: "Infographic", topic: "Phase diagrams",
-        desc: "Visual summary of phase diagrams, from single elements to the iron-carbon diagram." }
+        desc: "Visual summary of phase diagrams, from single elements to the iron-carbon diagram." },
+      { title: "Phase Diagrams: Read the Map, Predict the Metal", url: "/courses/materials-science/phase-diagrams.html", type: "Interactive lecture", topic: "Phase diagrams",
+        desc: "Draggable Pb-Sn, Cu-Ni, Cu-Ag, Cu-Zn and Mg-Pb diagrams with tie lines, lever rule and live microstructures, the Gibbs phase rule and a practice quiz." },
+      { title: "The Iron-Carbon System: From Hot Austenite to Steel", url: "/courses/materials-science/iron-carbon-system.html", type: "Interactive lecture", topic: "Phase diagrams",
+        desc: "Cool hypoeutectoid, eutectoid and hypereutectoid steels and watch the microstructure form, with lever-rule working, cooling rate, alloying elements and a quiz." }
     ]
   },
 
