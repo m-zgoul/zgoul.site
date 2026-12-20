@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bolt threads and frusta</title>
+<meta name="claude:search" content="Machine Design infographic with a fully solved bolted-joint problem: an M16 class 8.8 bolt clamping steel to cast iron, with conical-frustum member stiffness, joint constant, preload, and thread shear, bearing and bending stresses. Ends with a six-question interactive quiz with explanations. Green page with a to-scale section drawing and an orange pressure cone.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a14);--ink:light-dark(#10241b,#e8f1ec);--mute:light-dark(#4a5f55,#a9bdb3);--line:light-dark(#c9d6cf,#2c4438);--tint:light-dark(#e4efe8,#14291f);--acc:light-dark(#b84300,#ff9a55);--fill:#ff7f2a;--g:#0b4a32;--steel:light-dark(#8fa39a,#7d938a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(27px,3.6vw,38px)}h3{font-size:22px}
+p{margin:.6em 0;max-width:68ch}.mute{color:var(--mute)}svg{display:block;width:100%;height:auto}
+.band{padding:clamp(30px,4.5vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.m{display:block;overflow-x:auto;overflow-y:hidden;padding:5px 0;font-size:1.02em}.katex{font-size:1.08em}
+.ans{font:700 clamp(26px,3vw,34px)/1.1 "Barlow Semi Condensed",sans-serif;color:var(--acc);margin:.35em 0 .1em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:center}
+.tint{background:var(--tint)}svg text{font-family:Barlow,sans-serif;font-weight:600}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--g);color:#fff}.hero p{color:#dcebe3}.hero .org{font-weight:600;color:#fff;margin:0 0 1.4em}
+</style>
+<header class="hero band"><div class="in two">
+<div><p class="org">Dr Moudar H. Zgoul . University of Jordan . Mechanical Engineering<br>Machine Design I</p>
+<h1>Stresses in bolt threads, and the cone that shares the load</h1>
+<p>One bolt from a hydraulic cylinder head, solved from geometry to thread root. The orange frusta are the plate material that the bolt actually squeezes. Their stiffness decides how much of the pressure load reaches the threads.</p>
+<p>ABET Student Outcome 1. Bloom levels: apply, analyze, evaluate.</p></div>
+<svg viewBox="-58 -17 116 94" role="img" aria-label="Section to scale: M16 bolt through a 20 mm steel plate and a 25 mm cast iron flange, with orange pressure cones widening at 30 degrees from head and nut to the middle of the grip">
+<defs><pattern id="h1" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#6f9a86" stroke-width=".5"/></pattern><pattern id="h2" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 0V3" stroke="#5a8571" stroke-width=".5"/></pattern>
+<linearGradient id="st"><stop stop-color="#8da39a"/><stop offset=".35" stop-color="#f3f7f5"/><stop offset="1" stop-color="#9db1a8"/></linearGradient></defs>
+<g stroke="#cfe3d8" stroke-width=".4"><rect x="-52" y="0" width="104" height="20" fill="#1d6145"/><rect x="-52" y="20" width="104" height="25" fill="#13553a"/></g>
+<rect x="-52" y="0" width="104" height="20" fill="url(#h1)" opacity=".45"/><rect x="-52" y="20" width="104" height="25" fill="url(#h2)" opacity=".45"/>
+<path d="M-12 0H12L24.99 22.5L12 45H-12L-24.99 22.5Z" fill="#ff7f2a"/><path d="M-23.55 20H23.55L24.99 22.5H-24.99Z" fill="#ffc08f"/>
+<path d="M-52 20H52" stroke="#fff" stroke-width=".4"/>
+<rect x="-8.75" y="0" width="17.5" height="45" fill="#07301f"/>
+<rect x="-8" y="-1" width="16" height="66" fill="url(#st)"/>
+<g id="thr" stroke="#49625a" stroke-width=".45"></g>
+<path d="M-13.8 -8.5L-12 -10H12L13.8 -8.5V0H-13.8ZM-13.8 45H13.8V58.3L12 59.8H-12L-13.8 58.3Z" fill="url(#st)" stroke="#07301f" stroke-width=".4"/>
+<path d="M-6.9 -8.5V0M6.9 -8.5V0M-6.9 45V58.3M6.9 45V58.3" stroke="#6d847a" stroke-width=".4"/>
+<path d="M0 -15V71" stroke="#fff" stroke-width=".3" stroke-dasharray="5 1.5 1 1.5"/>
+<path d="M12 0V13M25 22.5H52" stroke="#fff" stroke-width=".35" stroke-dasharray="1.5 1"/><path d="M12 10A10 10 0 0 0 17 8.66" fill="none" stroke="#fff" stroke-width=".5"/>
+<g fill="#fff" font-size="4.1"><text x="19.5" y="8">30°</text><text x="-50" y="8">Steel</text><text x="-50" y="13">20 mm</text><text x="-50" y="33">Cast iron</text><text x="-50" y="38">25 mm</text><text x="29" y="27.5">Mid-grip</text><text x="17" y="-5">Head face 24 mm</text><text x="17" y="54">Nut, 14.8 mm</text><text x="11" y="64.5">M16 × 2</text></g>
+</svg></div></header>
+
+<style>
+.giv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 26px;margin:26px 0 0;padding:0}
+.giv div{border-top:2px solid var(--line);padding-top:8px}.giv dt{color:var(--mute);font-size:15px}.giv dd{margin:0;font-weight:600}
+.find{columns:2 320px;column-gap:48px;padding-left:1.3em;margin:.8em 0 0}.find li{break-inside:avoid;margin:.3em 0;padding-left:.2em}
+</style>
+<section class="band"><div class="in"><h2>The problem</h2>
+<p>A steel cover is bolted to the cast-iron flange of a hydraulic cylinder with a 160 mm bore. Eight M16 × 2 class 8.8 bolts with regular class 8 hex nuts carry an oil pressure of 10 MPa. There are no washers and no gasket in the grip, and the load is shared equally. Each bolt is tightened to 75% of its proof load.</p>
+<dl class="giv">
+<div><dt>Bolt</dt><dd>M16 × 2, 65 mm long</dd></div><div><dt>Areas</dt><dd>A<sub>t</sub> = 157 mm², A<sub>d</sub> = 201.1 mm²</dd></div><div><dt>Class 8.8</dt><dd>S<sub>p</sub> 600, S<sub>y</sub> 660, S<sub>ut</sub> 830 MPa</dd></div><div><dt>Grip</dt><dd>20 steel + 25 cast iron = 45 mm</dd></div><div><dt>Elastic moduli</dt><dd>Steel 207 GPa, cast iron 100 GPa</dd></div><div><dt>Friction</dt><dd>f = 0.15 in threads, K = 0.20</dd></div></dl>
+<h3 style="margin-top:30px">Find</h3>
+<ol class="find" type="a"><li>the bolt stiffness</li><li>the member stiffness, using 30° conical frusta</li><li>the joint constant and the forces in bolt and members</li><li>the safety factors against proof, overload and separation</li><li>the tightening torque and the von Mises stress while tightening</li><li>the shear, bearing and bending stresses in the threads, and whether the threads will strip</li></ol>
+</div></section>
+
+<section class="band tint"><div class="in"><h2>a. The bolt is two springs in series</h2>
+<div class="two" style="align-items:start"><div><p>Thread length for a bolt up to 125 mm long is 2d + 6. The rest of the bolt is plain shank. Only what lies inside the 45 mm grip stretches.</p>
+<span class="m">L_T = 2(16)+6 = 38\ \text{mm}</span><span class="m">l_d = 65-38 = 27\ \text{mm}\quad\text{(shank)}</span><span class="m">l_t = 45-27 = 18\ \text{mm}\quad\text{(thread)}</span></div>
+<div><span class="m">k_b=\dfrac{A_d A_t E}{A_d l_t + A_t l_d}</span><span class="m">k_b=\dfrac{(201.1)(157)(207\,000)}{(201.1)(18)+(157)(27)}</span>
+<p class="ans">k<sub>b</sub> = 831.5 kN/mm</p></div></div></div></section>
+
+<style>
+.fru{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0 clamp(16px,4vw,48px);margin-top:20px}
+.fr{display:contents}.fr>svg{align-self:center}.fr>div{padding:14px 0;border-bottom:1px solid var(--line)}.fr h3{margin-bottom:4px}.fr b{color:var(--acc);font-size:20px}
+@media(max-width:560px){.fru{grid-template-columns:92px minmax(0,1fr)}}
+</style>
+<section class="band"><div class="in"><h2>b. The plates are three frusta in series</h2>
+<p>Pressure spreads at 30° from the head and from the nut, and the two cones meet at mid-grip, 22.5 mm from each face. The steel stops at 20 mm, so a thin 2.5 mm slice of the upper cone lies in cast iron. A new material means a new frustum. In each one, D is the <em>smaller</em> diameter.</p>
+<span class="m">k=\dfrac{0.5774\,\pi E d}{\ln\dfrac{(1.155t+D-d)(D+d)}{(1.155t+D+d)(D-d)}}</span>
+<span class="m">D_2 = 24 + 2(20)\tan 30^\circ = 47.09\ \text{mm}</span>
+<div class="fru">
+<div class="fr"><svg viewBox="-26 -1 52 22" aria-hidden="true"><path d="M-12 0H12L23.55 20H-23.55Z" fill="var(--fill)"/><rect x="-8" width="16" height="20" fill="var(--bg)"/></svg><div><h3>Upper, steel</h3>t = 20, D = 24 mm, E = 207 GPa<br>ln(2.464) = 0.9019<br><b>k₁ = 6 661 kN/mm</b></div></div>
+<div class="fr"><svg viewBox="-26 -1 52 4.5" aria-hidden="true"><path d="M-23.55 0H23.55L24.99 2.5H-24.99Z" fill="#ffb37d"/><rect x="-8" width="16" height="2.5" fill="var(--bg)"/></svg><div><h3>Thin slice, cast iron</h3>t = 2.5, D = 47.09 mm, E = 100 GPa<br>ln(1.0450) = 0.04405<br><b>k₂ = 65 883 kN/mm</b></div></div>
+<div class="fr"><svg viewBox="-26 -1 52 24.5" aria-hidden="true"><path d="M-24.99 0H24.99L12 22.5H-12Z" fill="var(--fill)"/><rect x="-8" width="16" height="22.5" fill="var(--bg)"/></svg><div><h3>Lower, cast iron</h3>t = 22.5, D = 24 mm, E = 100 GPa<br>ln(2.575) = 0.9460<br><b>k₃ = 3 068 kN/mm</b></div></div></div>
+<div class="two" style="margin-top:20px"><div><span class="m">\dfrac1{k_m}=\dfrac1{6661}+\dfrac1{65\,883}+\dfrac1{3068}</span><p class="ans">k<sub>m</sub> = 2 036 kN/mm</p></div><p>The softest spring rules. The lower cast-iron cone supplies about two thirds of the flexibility, while the thin slice adds only 3%. The clamped plates are about 2.4 times as stiff as the bolt.</p></div>
+</div></section>
+
+<style>
+.sp{display:flex;height:64px;margin:8px 0 4px;color:#1b0d03;font-weight:600}.sp div{display:flex;align-items:center;padding:0 12px;white-space:nowrap}
+.sp .b{background:#ff7f2a;width:29%}.sp .p{background:#cfe0d7;width:71%;color:#10241b}.gr .m,.gr p{color:#fff}.gr{background:var(--g);color:#fff}.gr .ans{color:#ffb37d}
+.pr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 12px;margin-top:16px;align-items:center}.pr i{display:block;height:34px;font-style:normal;padding:4px 10px;white-space:nowrap;color:#10241b;font-weight:600}
+</style>
+<section class="band gr"><div class="in"><h2>c. The bolt feels only 29% of the pressure load</h2>
+<div class="two" style="align-items:start"><div>
+<span class="m">C=\dfrac{k_b}{k_b+k_m}=\dfrac{831.5}{831.5+2036}=0.290</span>
+<span class="m">P=\dfrac{p\,\pi D_c^2/4}{N}=\dfrac{10\,\pi(160)^2/4}{8}=25.13\ \text{kN}</span>
+<span class="m">F_i=0.75\,S_pA_t=0.75(600)(157)=70.65\ \text{kN}</span>
+<span class="m">F_b=CP+F_i=7.29+70.65</span><p class="ans">F<sub>b</sub> = 77.94 kN</p>
+<span class="m">F_m=(1-C)P-F_i=17.84-70.65</span><p class="ans">F<sub>m</sub> = −52.81 kN</p><p>The minus sign means compression: the joint is still clamped.</p></div>
+<div><h3>Where each bolt's 25.13 kN goes</h3><div class="sp"><div class="b">7.29 bolt</div><div class="p">17.84 unloads the plates</div></div>
+<h3 style="margin-top:26px">Force before and after pressure, kN</h3>
+<div class="pr"><span>Bolt before</span><i style="width:90.6%;background:#ffc9a3">70.65</i><span>Bolt after</span><i style="width:100%;background:#ff7f2a">77.94</i><span>Clamp before</span><i style="width:90.6%;background:#e6f0ea">70.65</i><span>Clamp after</span><i style="width:67.8%;background:#b4cfc1">52.81</i></div></div></div>
+</div></section>
+
+<style>.sf{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px 40px;margin-top:18px}.sf>div{border-top:3px solid var(--ink);padding-top:12px}.sf .ans{font-size:46px}</style>
+<section class="band"><div class="in"><h2>d. Three ways the joint could fail, three margins</h2>
+<p>The tensile stress in the threaded section in service is 77 940 / 157 = 496 MPa.</p>
+<div class="sf"><div><h3>Reaching proof stress</h3><span class="m">n_p=\dfrac{S_pA_t}{CP+F_i}=\dfrac{94.20}{77.94}</span><p class="ans">1.21</p></div>
+<div><h3>Overload on P</h3><span class="m">n_L=\dfrac{S_pA_t-F_i}{CP}=\dfrac{23.55}{7.29}</span><p class="ans">3.23</p></div>
+<div><h3>Joint separation</h3><span class="m">n_0=\dfrac{F_i}{P(1-C)}=\dfrac{70.65}{17.84}</span><p class="ans">3.96</p></div></div>
+<p>n<sub>p</sub> looks small because most of the stress is deliberate preload. The pressure could rise to 3.2 times its value before the bolt reaches proof load.</p>
+</div></section>
+
+<section class="band tint"><div class="in"><h2>e. Tightening twists the bolt as well as stretching it</h2>
+<div class="two" style="align-items:start"><div><p>Wrench torque from the torque coefficient:</p><span class="m">T=KF_id=0.20(70.65)(16)=226\ \text{N}\cdot\text{m}</span>
+<p>Only the part spent in the threads twists the shank. With pitch diameter d<sub>2</sub> = 14.70 mm and sec 30° = 1.155:</p>
+<span class="m">T_{th}=\dfrac{F_id_2}{2}\cdot\dfrac{p+\pi f d_2\sec 30^\circ}{\pi d_2-fp\sec 30^\circ}</span><p class="ans">T<sub>th</sub> = 113.3 N·m</p><p>That is half the wrench torque. The rest is lost to friction under the turning face.</p></div>
+<div><p>On a circle of area A<sub>t</sub>, diameter d<sub>s</sub> = 14.14 mm:</p>
+<span class="m">\sigma=\dfrac{F_i}{A_t}=\dfrac{70\,650}{157}=450\ \text{MPa}</span>
+<span class="m">\tau=\dfrac{16T_{th}}{\pi d_s^3}=\dfrac{16(113\,300)}{\pi(14.14)^3}=204\ \text{MPa}</span>
+<span class="m">\sigma'=\sqrt{450^2+3(204)^2}</span><p class="ans">σ′ = 572 MPa</p><p>Against S<sub>y</sub> = 660 MPa, n = 1.15. Much of this twist relaxes once the wrench comes off, so tightening is the worst moment for combined stress.</p></div></div>
+</div></section>
+
+<style>
+.st{margin-top:12px}.row{margin:20px 0}.row h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.row h3 small{font:500 15px Barlow,sans-serif;color:var(--mute)}
+.tr{position:relative;padding:6px 0;margin-top:4px}.tr i{display:block;font-style:normal;font-weight:600;height:30px;line-height:30px;padding-left:10px;margin:3px 0;white-space:nowrap;color:#10241b}.tr .a{background:#b4cfc1}.tr .f{background:#ff7f2a}
+.tr u{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed var(--ink)}
+.sh{display:flex;align-items:flex-end;gap:8px;height:170px;margin:14px 0 6px}.sh div{flex:1;background:var(--fill);color:#1b0d03;font-weight:600;text-align:center;padding-top:5px}.sh div.r{background:#cfe0d7;color:#10241b}
+.shl{display:flex;gap:8px;font-size:15px;text-align:center}.shl span{flex:1;line-height:1.25}
+</style>
+<section class="band"><div class="in"><h2>f. Inside the thread, the first turn does the hard work</h2>
+<div class="two"><svg viewBox="0 0 320 250" role="img" aria-label="One bolt thread tooth: the nut force presses on the flank, the root plane is in shear and bending">
+<path d="M0 0H120V40L120 62L222 100V128L120 166V250H0Z" fill="var(--steel)"/><path d="M120 62V166" stroke="var(--acc)" stroke-width="5" stroke-dasharray="10 6"/>
+<path d="M120 62L222 100" stroke="var(--fill)" stroke-width="8"/>
+<path d="M173 4V58M173 74L163 54H183Z" stroke="var(--fill)" stroke-width="6" fill="var(--fill)"/>
+<g font-size="15" fill="var(--ink)"><text x="190" y="20">Nut pushes on</text><text x="190" y="39">flank: bearing</text><text x="132" y="196">Root plane:</text><text x="132" y="215">shear and bending</text><text x="234" y="119" fill="var(--mute)">Crest</text></g><g font-size="15" fill="#10241b"><text x="12" y="120">Bolt core</text><text x="12" y="24">↑ To head</text><text x="12" y="238">↓ To tip</text></g></svg>
+<div><h3>Geometry of one engaged turn</h3>
+<span class="m">d_1 = d-1.0825p = 13.83\ \text{mm}</span><span class="m">h = (d-d_1)/2 = 1.083\ \text{mm}</span><span class="m">w = 0.80p = 1.60\ \text{mm}\quad\text{(root width)}</span><span class="m">n_t = 14.8/2 = 7.4\ \text{turns in the nut}</span></div></div>
+<div class="sf"><div><h3>Shear at the root</h3><span class="m">\tau=\dfrac{F}{\pi d_1 w}=\dfrac{F}{69.5}</span></div><div><h3>Bearing on the flank</h3><span class="m">\sigma_B=\dfrac{F}{\pi d_2 h}=\dfrac{F}{50.0}</span></div><div><h3>Bending at the root</h3><span class="m">\sigma_b=\dfrac{F\,h/2}{\pi d_1w^2/6}=\dfrac{F}{34.3}</span></div></div>
+<p style="margin-top:22px">F is the load on one turn. If all 7.4 turns shared equally, F = 77.94 / 7.4 = <strong>10.53 kN</strong>. They do not: the bolt stretches while the nut compresses, so the turn nearest the plate takes about 38%, F = 0.38(77.94) = <strong>29.62 kN</strong>.</p>
+<div class="two" style="align-items:start"><div class="st"><div id="bars"></div><p class="mute" style="font-size:15px">Stress in MPa. Green: equal sharing. Orange: first turn at 38%. Dashed line: yield limit.</p></div>
+<div style="padding-top:24px"><h3>Share of bolt load by turn</h3><div class="sh"><div style="height:100%">38%</div><div style="height:65.8%">25%</div><div style="height:47.4%">18%</div><div class="r" style="height:50%">19%</div></div><div class="shl"><span>First</span><span>Second</span><span>Third</span><span>All the rest</span></div>
+<p>The first turn's nominal shear and bending exceed yield. That is expected. The highly stressed root yields slightly, passes load to the next turns, and the distribution evens out. So the static stripping check uses the average.</p></div></div>
+<div class="two" style="margin-top:14px"><div><h3>Stripping, all turns sharing</h3><span class="m">n=\dfrac{0.577(660)}{151.5}</span><p class="ans">n = 2.51 on shear yield</p></div>
+<div><h3>Which breaks first?</h3><span class="m">F_{strip}=0.577(830)(69.5)(7.4)=246\ \text{kN}</span><span class="m">F_{tension}=830(157)=130\ \text{kN}</span><p>The bolt breaks in tension well before its threads strip. That is what a full-height nut is for.</p></div></div>
+</div></section>
+
+<section class="band gr"><div class="in two"><div><h2>Verdict: safe under static pressure</h2><p>The lowest margin is 1.15, during tightening. In service the bolt stays below proof, the plates stay clamped, and the threads have 2.5 times the shear strength they need at yield.</p></div><div><h3>What would change the answer</h3><p>Pulsating pressure. The first thread root is the usual site of bolt fatigue cracks, so a cycling cylinder needs a separate fatigue check with σ<sub>a</sub> = CP / 2A<sub>t</sub> = 23.2 MPa.</p></div></div></section>
+
+<style>
+#quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:34px 52px;margin-top:24px}
+fieldset{border:0;border-top:3px solid var(--ink);margin:0;padding:14px 0 0}legend{float:left;width:100%;font:700 20px/1.25 "Barlow Semi Condensed",sans-serif;margin-bottom:10px}legend small{display:block;font:500 15px Barlow,sans-serif;color:var(--mute);margin-bottom:3px}
+fieldset button{clear:both;display:flex;gap:10px;width:100%;min-height:46px;text-align:left;font:500 16px/1.35 Barlow,sans-serif;color:var(--ink);background:var(--tint);border:2px solid transparent;border-radius:4px;padding:10px 12px;margin:7px 0;cursor:pointer}
+fieldset button:not(:disabled):hover{border-color:var(--ink)}button:focus-visible{outline:3px solid var(--fill);outline-offset:2px}button:disabled{cursor:default}
+fieldset button b{font-weight:500;flex:1}h2{margin-bottom:14px}h3+.m{margin-top:8px}sub{font-size:.62em;line-height:0}
+.ok{border-color:light-dark(#0b7a48,#5fd39b)!important}.no{border-color:var(--acc)!important}fieldset button span{margin-left:auto;font-weight:600;white-space:nowrap}
+.sc{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:30px}.sc .ans{margin:0}#again{font:600 16px Barlow,sans-serif;min-height:46px;padding:0 20px;border:0;border-radius:4px;background:var(--g);color:#fff;cursor:pointer}
+</style>
+<section class="band" id="try"><div class="in"><h2>Quick quiz</h2><p>Six questions, about ten minutes. Keep a calculator ready. You get one answer per question, then the reasoning.</p>
+<div id="quiz"></div><div class="sc"><p class="ans" id="score" aria-live="polite">0 of 6 answered</p><button id="again">Start again</button></div></div></section>
+
+<footer class="band tint" style="font-size:15px"><div class="in"><h3>Assumptions and method</h3>
+<p>Joint stiffness, load factors, torque and the 38 / 25 / 18% thread shares follow the usual treatment in Shigley's Mechanical Engineering Design, chapter 8. The frusta use the bolt diameter d for the hole. Root width 0.80p is the shear-area factor for ISO threads given in Norton's Machine Design. Thread bending treats one turn as a short cantilever loaded at mid-height; it is a nominal value without stress concentration. Class 8.8 strengths are the textbook values for M16 to M36. Intermediate values are rounded for display; results come from unrounded figures.</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+let t='';for(let y=28;y<45;y+=2)t+=`<path d="M-8 ${y}L8 ${y+1}"/>`;for(let y=61;y<64.5;y+=2)t+=`<path d="M-8 ${y}L8 ${y+1}"/>`;$('thr').innerHTML=t;
+$('bars').innerHTML=[['Shear',151,426,381,'0.577 Sy'],['Bearing',211,592,660,'Sy'],['Bending',307,864,660,'Sy']].map(([n,a,f,l,w])=>`<div class="row"><h3>${n}<small>limit ${w} = ${l}</small></h3><div class="tr"><i class="a" style="width:${a/9}%">${a}</i><i class="f" style="width:${f/9}%">${f}</i><u style="left:${l/9}%"></u></div></div>`).join('');
+const Q=[
+['Remember','What half-apex angle does this solution use for the pressure cone?',['25°','30°','45°','60°'],1,'The frustum formula here has tan 30° = 0.5774 built in. That is where 0.5774 and 1.155 (2 tan 30°) come from.'],
+['Understand','Why did this joint need three frusta and not two?',['The bolt has a shank part and a threaded part','The cones meet inside the cast iron, not at the interface','The bolt head and the nut have different heights','Cast iron spreads pressure at a wider angle than steel'],1,'Mid-grip is at 22.5 mm but the steel ends at 20 mm. The last 2.5 mm of the upper cone is cast iron, so it needs its own E and its own D.'],
+['Apply','A cone starts at D = 18 mm and passes through a 10 mm plate at 30°. What is its diameter on leaving the plate?',['23.8 mm','29.5 mm','38.0 mm','52.6 mm'],1,'D = 18 + 2(10) tan 30° = 29.5 mm. 23.8 forgets that the cone grows on both sides; 38.0 uses 45° and 52.6 uses 60°.'],
+['Apply','In the same joint, P rises to 30 kN per bolt. What is the bolt force? (C = 0.290, preload 70.65 kN)',['8.70 kN','79.35 kN','91.95 kN','100.65 kN'],1,'F = CP + Fi = 0.290(30) + 70.65 = 79.35 kN. 100.65 gives the bolt all of P; 91.95 uses 1 − C by mistake; 8.70 forgets the preload.'],
+['Analyze','The cast-iron flange is replaced by steel of the same thickness. What happens to the bolt’s share of P?',['It rises, because the members are stiffer','It falls, because the members are stiffer','It stays the same, because the bolt is unchanged','It falls, because the bolt becomes less stiff'],1,'Stiffer members raise km. Since C = kb / (kb + km), C falls and the bolt sees less of P.'],
+['Evaluate','First-turn shear is 426 MPa, above the 381 MPa shear yield. For a static load, what is the best judgment?',['Reject the bolt, since any local yielding means the threads strip','Accept it: local yielding shares the load, and average shear has n = 2.5','Accept it, since the thread stresses never matter in a standard bolt','Reject the nut, and specify one that is twice as tall to halve the stress'],1,'Local yielding passes load to later turns, so average shear governs static stripping. A taller nut helps little because the first turns still carry most load. Under cyclic load, the first root needs a fatigue check.']];
+const pos=[1,2,1,3,0,2];Q.forEach((q,i)=>{const o=q[2],c=o.splice(q[3],1)[0];if(i==0||i==2||i==3){o.splice(1,0,c);q[3]=1}else{o.splice(pos[i],0,c);q[3]=pos[i]}});
+let A={};
+const draw=()=>{$('quiz').innerHTML=Q.map(([b,q,o,k,e],i)=>{const d=i in A;return `<fieldset><legend><small>${b}</small>${q}</legend>${o.map((x,j)=>`<button id="q${i}o${j}" data-i="${i}" data-j="${j}" ${d?'disabled':''} class="${d?(j==k?'ok':j==A[i]?'no':''):''}"><b>${x}</b>${d&&j==k?'<span>Correct</span>':d&&j==A[i]?'<span>Your answer</span>':''}</button>`).join('')}${d?`<p tabindex="-1" id="e${i}"><strong>${A[i]==k?'Right.':'Not quite.'}</strong> ${e}</p>`:''}</fieldset>`}).join('');
+const n=Object.keys(A).length,s=Q.filter((q,i)=>A[i]===q[3]).length;$('score').textContent=n<6?`${n} of 6 answered${n?`, ${s} right`:''}`:`Final score: ${s} of 6`};
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;A[b.dataset.i]=+b.dataset.j;draw();$('e'+b.dataset.i).focus({preventScroll:true})};
+$('again').onclick=()=>{A={};draw();$('try').scrollIntoView()};
+window.claude?.hot?.snapshot?.(()=>({A}));const go=d=>{A=d?.A||{};draw()};draw();
+window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data);
+if(window.katex)document.querySelectorAll('.m').forEach(e=>katex.render(e.textContent,e,{throwOnError:false,displayMode:false}));
+}</script><script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
