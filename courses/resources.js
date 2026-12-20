@@ -34,7 +34,9 @@ window.COURSES = {
       { title: "Conical Frusta Lab: Member Stiffness in Bolted Joints", url: "/courses/machine-design-1/conical-frusta-lab.html", type: "Interactive lab", topic: "Screws & fasteners",
         desc: "Pressure-cone model for km: bolt size, plates, materials and cone angle, joint constant C, force-deflection diagram, Wileman comparison and derivation." },
       { title: "Bolt Threads and Frusta: A Solved Bolted Joint", url: "/courses/machine-design-1/bolt-threads-and-frusta.html", type: "Worked example", topic: "Screws & fasteners",
-        desc: "M16 class 8.8 joint solved step by step: bolt and member stiffness, joint constant, preload, safety factors, tightening torque and thread stresses, with a six-question quiz." }
+        desc: "M16 class 8.8 joint solved step by step: bolt and member stiffness, joint constant, preload, safety factors, tightening torque and thread stresses, with a six-question quiz." },
+      { title: "Wahl and Bergsträsser Factors in Helical Compression Springs", url: "/courses/machine-design-1/wahl-bergstrasser-factors.html", type: "Interactive lecture", topic: "Springs Design",
+        desc: "Compressing 3D spring with a live spring index, shear-stress build-up on the wire section, KW and KB compared, a static and fatigue design check, and practice questions." }
     ]
   },
 

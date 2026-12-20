@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wahl and Bergsträsser factors</title>
+<meta name="claude:search" content="Interactive animated infographic on the Wahl and Bergsträsser stress correction factors for helical compression springs. Change the spring index, build up the shear stress on the wire section, compare the two curves, and run a static and fatigue design check. A compressing 3D spring on die-spring yellow. Also: spring design calculator, machine design lecture aid.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#16181b,#f0f1f2);--soft:light-dark(#565d65,#aeb5bc);--line:light-dark(#d3d7db,#3a3f45);--gold:light-dark(#ffcb1f,#4a3900);--panel:light-dark(#eff0f1,#202327);--w:light-dark(#c9191b,#ff7468);--b:light-dark(#0b55a8,#74b2ff);--s:light-dark(#4d545b,#b9c0c7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"DIN Alternate",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(33px,4.4vw,52px);line-height:1.05;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(27px,3.2vw,38px);line-height:1.1;font-weight:700;text-wrap:balance}h3{font-size:20px;line-height:1.25}
+p{max-width:68ch}h2+p{margin-top:12px}small{font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(24px,4vw,56px);align-items:center}
+button,select,input[type=number]{font:600 16px Barlow,Arial,sans-serif;min-height:44px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;padding:8px 14px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--w);display:block;cursor:pointer}
+label,.lab{font-weight:600;font-size:16px}output,.n{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;overflow:visible}svg text{font:500 14px Barlow,Arial,sans-serif;fill:var(--ink)}
+math{font-size:1.15em}.W{color:var(--w)}.B{color:var(--b)}.S{color:var(--s)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--gold);padding-block:clamp(24px,3vw,44px)}.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px 4vw;align-items:center}
+.hero p{margin-top:14px}.by{font-weight:600}.ks{display:flex;flex-wrap:wrap;gap:6px 36px;margin:20px 0 10px}.ks div{line-height:1.1}.ks b{display:block;font-size:clamp(38px,5vw,60px);font-weight:700;font-variant-numeric:tabular-nums}
+.ks span{font-weight:600;font-size:16px}#spr{width:100%;height:clamp(340px,52vw,560px);display:block;touch-action:pan-y;cursor:grab}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:center}.hero small{color:var(--ink)}
+@media(max-width:620px){.hero .in{grid-template-columns:minmax(0,1fr)}#spr{height:330px;grid-row:2}}
+</style>
+<header class="band hero"><div class="in">
+<div><h1>Wahl and Bergsträsser factors in helical compression springs</h1>
+<p>Bending a wire into a coil crowds the shear stress onto its inner side. These two factors tell you by how much, and they decide the wire size you can trust.</p>
+<p class="by">Dr Moudar H. Zgoul using Claude Opus 5.5<br><span style="font-weight:400">Machine Design I, University of Jordan</span></p>
+<div class="ks"><div><b id="hw"></b><span>Wahl, K<sub>W</sub></span></div><div><b id="hb"></b><span>Bergsträsser, K<sub>B</sub></span></div></div>
+<div class="row"><label for="index-a">Spring index C = D/d</label><output class="lab" id="ca"></output></div>
+<input type="range" id="index-a" min="3" max="16" step="0.1" value="6">
+<div class="row"><small id="cn" style="flex:1 1 220px"></small><button id="play">Pause</button></div></div>
+<div><canvas id="spr" role="img" aria-label="Rotating helical spring being compressed; the inner side of each coil turns red as load rises"></canvas><small>Red marks high shear stress. Drag to turn the spring. Deflection is schematic.</small></div>
+</div></header>
+
+<style>.steps{display:grid;gap:10px;margin-top:24px}.steps button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;text-align:left;padding:14px 16px;font-weight:400;font-size:17px;line-height:1.4}
+.steps strong{font-size:20px}.steps .n{font-size:26px;font-weight:700;grid-row:span 2;align-self:center}.steps i{font-style:normal}#replay{margin-top:12px}</style>
+<section class="band"><div class="in two">
+<div><h2>Three stresses add up at the inner fibre</h2><p>Cut the wire and look at the section. Each step adds one effect; the multiple is the peak stress over plain torsion, τ₀ = 8FD/πd³.</p>
+<div class="steps" id="steps"></div><button id="replay">Play the build-up</button></div>
+<div><svg id="sec" role="img" aria-label="Shear stress over the wire section and along its diameter"></svg>
+<small>The inner-fibre peak follows K<sub>B</sub>. The shape between the two edges is illustrative, since K gives only the peak.</small></div>
+</div></section>
+
+<style>.k{background:var(--panel)}.eq{display:grid;gap:22px}.eq math{font-size:1.3em;display:block math;width:fit-content;margin:8px 0}.eq p{font-size:16px}
+.k .two{align-items:start;margin-top:26px}#kc,#kd{touch-action:pan-y;cursor:ew-resize}</style>
+<section class="band k"><div class="in"><h2>Two formulas, practically one answer</h2>
+<p>Both combine direct shear with curvature. Over the usual range of C they differ by about 1%, far less than the scatter in wire strength. Drag on the chart to change C everywhere on the page.</p>
+<div class="two"><div><svg id="kc" role="img" aria-label="Stress factor against spring index"></svg><svg id="kd" role="img" aria-label="Percentage by which Wahl exceeds Bergsträsser"></svg></div>
+<div class="eq">
+<div><h3 class="W">Wahl</h3><math displaystyle="true"><msub><mi>K</mi><mi>W</mi></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mi>C</mi><mo>−</mo><mn>1</mn></mrow><mrow><mn>4</mn><mi>C</mi><mo>−</mo><mn>4</mn></mrow></mfrac><mo>+</mo><mfrac><mn>0.615</mn><mi>C</mi></mfrac></math><p class="n" id="ew"></p></div>
+<div><h3 class="B">Bergsträsser</h3><math displaystyle="true"><msub><mi>K</mi><mi>B</mi></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mi>C</mi><mo>+</mo><mn>2</mn></mrow><mrow><mn>4</mn><mi>C</mi><mo>−</mo><mn>3</mn></mrow></mfrac></math><p class="n" id="eb"></p></div>
+<div><h3 class="S">Direct shear only</h3><math displaystyle="true"><msub><mi>K</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mn>0.5</mn><mi>C</mi></mfrac></math><p class="n" id="es"></p></div>
+<div><h3>Curvature alone</h3><math displaystyle="true"><msub><mi>K</mi><mi>c</mi></msub><mo>=</mo><mfrac><msub><mi>K</mi><mi>B</mi></msub><msub><mi>K</mi><mi>s</mi></msub></mfrac><mo>=</mo><mfrac><mrow><mn>4</mn><mi>C</mi></mrow><mrow><mn>4</mn><mi>C</mi><mo>−</mo><mn>3</mn></mrow></mfrac></math><p class="n" id="ec"></p></div>
+</div></div></div></section>
+
+<style>.tool{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px clamp(24px,4vw,56px);margin-top:26px}.ctl{display:grid;gap:12px;align-content:start}.ctl select,.ctl input[type=number]{width:100%;margin-top:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--w)}
+#ver{font-size:clamp(21px,2.2vw,27px);line-height:1.25;font-weight:600;max-width:none;min-height:3.8em}
+.bars{margin:14px 0 22px}.br{margin-top:14px}.tr{position:relative;height:30px;background:var(--panel);margin-top:4px}.tr i{display:block;height:100%;transition:width .25s}.tr u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);transition:left .25s}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;border-top:2px solid var(--ink);padding-top:16px}.facts b{display:block;font-size:26px;line-height:1.15}.facts span{font-size:15px;color:var(--soft)}.bad{color:var(--w);font-weight:700}
+@media(max-width:680px){.tool{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band"><div class="in"><h2>Put the factor into a design check</h2>
+<p>The spring and the load never change between these four bars. Only the factor does, and it can turn a pass into a fail.</p>
+<div class="pre" id="pre"></div>
+<div class="tool"><div class="ctl">
+<label>Wire material<select id="mat"></select></label>
+<div><div class="row"><label for="wire">Wire diameter d</label><output class="lab" id="do"></output></div><input type="range" id="wire" min="1" max="9" step="0.1" value="4"></div>
+<div><div class="row"><label for="index-b">Spring index C</label><output class="lab" id="cb"></output></div><input type="range" id="index-b" min="3" max="16" step="0.1" value="6"></div>
+<div class="pair"><label>Min load, N<input type="number" id="fmin" min="0" value="150"></label><label>Max load, N<input type="number" id="fmax" min="1" value="500"></label></div>
+<div class="pair"><label>Active coils<input type="number" id="coils" min="2" max="40" step="0.5" value="8"></label><label>Target n<input type="number" id="target" min="1" max="4" step="0.05" value="1.5"></label></div>
+<label class="chk"><input type="checkbox" id="peen">Shot-peened wire</label></div>
+<div><p id="ver" aria-live="polite"></p><div class="bars" id="bars"></div><div class="facts" id="facts"></div><p style="margin-top:12px"><small id="warn"></small></p></div></div></div></section>
+
+<style>.size{background:var(--gold)}.wires{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px;align-items:end;text-align:center}
+.wires i{display:block;margin:0 auto 12px;border-radius:50%;aspect-ratio:1;border:3px solid #16181b;background:repeating-linear-gradient(135deg,#e3e7ea 0 9px,#59626a 9px 11px);transition:width .25s}.wires b{display:block;font-size:clamp(20px,3.4vw,38px);line-height:1.1}.wires span{font-size:15px;display:block;line-height:1.3}</style>
+<section class="band size"><div class="in"><h2 id="sh"></h2><p>Now reverse the question: hold the load, index, coils and static target from the check above, and solve for the wire. Circles are drawn to a common scale.</p>
+<div class="wires" id="wires"></div>
+<p style="margin-top:22px">Because S<sub>ut</sub> = A/d<sup>m</sup> falls as wire gets thicker, the required diameter grows as K<sup>1/(2−m)</sup>, and steel mass as its cube.</p></div></section>
+
+<style>.use{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px clamp(24px,4vw,48px);margin-top:28px}.use>div{border-top:3px solid var(--ink);padding-top:12px}.use b{display:block;font-size:30px;margin:2px 0 6px}.use p,.tips p{font-size:16px;margin-top:4px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px clamp(24px,4vw,48px);margin-top:40px}</style>
+<section class="band"><div class="in"><h2>Match the factor to the loading</h2>
+<div class="use">
+<div><h3>Fatigue loading</h3><b><span class="B">K<sub>B</sub></span> or <span class="W">K<sub>W</sub></span></b><p>Curvature stress is local, and cracks start locally, so it must be included. Apply the factor to both τ<sub>a</sub> and τ<sub>m</sub>. Some texts use K<sub>s</sub> on the mean part; keep to one method.</p></div>
+<div><h3>Static, set not removed</h3><b><span class="B">K<sub>B</sub></span> or <span class="W">K<sub>W</sub></span></b><p>The usual allowable, 45% of S<sub>ut</sub> for cold-drawn carbon steel and 50% for hardened and tempered steel, is quoted for use with the full factor.</p></div>
+<div><h3>Static, set removed</h3><b class="S">K<sub>s</sub></b><p>Presetting yields the inner fibre and relieves the curvature peak. The allowable rises to about 60–70% of S<sub>ut</sub> for cold-drawn carbon steel.</p></div></div>
+<div class="tips"><div><h3>K does not change stiffness</h3><p>Spring rate stays k = d⁴G/8D³N<sub>a</sub>. The factor corrects peak stress only.</p></div>
+<div><h3>A low index is not a high stress</h3><p id="lowc"></p></div>
+<div><h3>Aim for C between 4 and 12</h3><p>Below 4 the wire is hard to coil and may crack. Above 12 springs tangle, and slender ones are prone to buckle.</p></div></div></div></section>
+
+<style>.q{background:var(--panel)}details{border-top:1.5px solid var(--ink);padding:14px 0}details:last-of-type{border-bottom:1.5px solid var(--ink)}summary{cursor:pointer;font-weight:600;font-size:19px;min-height:30px;line-height:1.35}details p{margin-top:10px}.refs{margin-top:32px}.refs p{font-size:15px;max-width:90ch;margin-top:6px}</style>
+<section class="band q"><div class="in"><h2>Test your understanding</h2><div style="margin-top:22px">
+<details><summary>Understand: why does K approach 1 as C grows?</summary><p>The wire becomes nearly straight, so curvature vanishes (4C/(4C − 3) → 1), and torque FD/2 dwarfs the direct force F (0.5/C → 0). What is left is torsion of a straight bar.</p></details>
+<details><summary>Apply: music wire, d = 4 mm, D = 32 mm, F = 400 N. Find the peak stress with both factors, and n against yielding.</summary><p>C = 8 and τ₀ = 8(400)(32)/π(4)³ = 509 MPa. K<sub>B</sub> = 34/29 = 1.172 gives 597 MPa; K<sub>W</sub> = 1.184 gives 603 MPa. With S<sub>ut</sub> = 2211/4<sup>0.145</sup> = 1808 MPa and S<sub>sy</sub> = 0.45S<sub>ut</sub> = 814 MPa, n = 1.36 and 1.35. The choice of formula does not affect the decision.</p></details>
+<details><summary>Evaluate: a colleague rejects a change from C = 8 to C = 4 at the same D, “because K goes up”. Do you agree?</summary><p>No. K<sub>B</sub> rises 18%, from 1.172 to 1.385, but d doubles, so τ₀ drops to one eighth. Peak stress falls by 85%. The real objections are that the rate k rises 16 times, the wire mass quadruples, and C = 4 sits at the limit for coiling.</p></details></div>
+<div class="refs"><h3>Basis and sources</h3>
+<p>Wire constants A and m, shear moduli, allowable percentages and Zimmerli endurance data follow Budynas and Nisbett, Shigley’s Mechanical Engineering Design, Mechanical Springs chapter. Fatigue uses the torsional Goodman line with S<sub>su</sub> = 0.67S<sub>ut</sub>; Zimmerli strengths S<sub>sa</sub>/S<sub>sm</sub> are 241/379 MPa unpeened and 398/534 MPa peened.</p>
+<p>A. M. Wahl, Mechanical Springs, 2nd ed., McGraw-Hill, 1963.</p>
+<p>This is a teaching aid. It does not check solid-length clash, buckling, surge, end details, temperature or corrosion.</p></div></div></section>
+
+<script>{
+const $=i=>document.getElementById(i),f=(x,n=3)=>x.toFixed(n),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const Kw=C=>(4*C-1)/(4*C-4)+.615/C,Kb=C=>(4*C+2)/(4*C-3),Ks=C=>1+.5/C;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const g1=d=>d<.84?82.7:d<=1.6?81.7:d<=3.1?81:80,g2=d=>d<.84?80.7:d<=1.6?80:d<=3.1?79.3:78.6,g3=()=>77.2;
+const M={music:['Music wire, A228',2211,.145,.45,g1,.1,6.5],hard:['Hard-drawn, A227',1783,.19,.45,g2,.7,12.7],oil:['Oil-tempered, A229',1855,.187,.5,g3,.5,12.7],crv:['Chrome-vanadium, A232',2005,.168,.5,g3,.8,11.1],crsi:['Chrome-silicon, A401',1974,.108,.5,g3,1.6,9.5]};
+$('mat').innerHTML=Object.entries(M).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+let C=6;
+const P=[['Curvature decides','music',4,6,150,500,8,1.5],['Light instrument','music',1,10,8,22,12,1.3],['Engine valve','crsi',4,6.5,250,600,5,1.2],['Heavy die spring','crv',8,4,800,2600,6,1.2]];
+$('pre').innerHTML=P.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+
+/* colour: cool steel to hot red, v = stress / tau0 */
+const st=[[222,227,231],[238,160,88],[211,32,26],[122,12,16]];
+const heat=v=>{const t=cl(v/1.6,0,1)*3,i=Math.min(2,t|0),u=t-i;return st[i].map((a,j)=>a+(st[i+1][j]-a)*u)};
+const rgb=(c,s=1)=>`rgb(${c.map(x=>cl(x*s,0,255)|0)})`;
+/* stress at radius q, angle t from inner fibre; s = direct shear, a = curvature */
+const tau=(q,t,s,a)=>{const T=q*(1+a*q*Math.cos(t));return Math.sqrt(Math.max(0,T*T+2*T*s*Math.cos(t)+s*s))};
+
+/* spring */
+const cv=$('spr'),cx=cv.getContext('2d');let yaw=.5,run=!still,tm=1.5,seen=true,last=0;
+function spring(){const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,devicePixelRatio||1);if(cv.width!==(w*r|0)||cv.height!==(h*r|0)){cv.width=w*r;cv.height=h*r}
+ cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);const ink=getComputedStyle(document.body).color;
+ const load=still||!run&&tm===1.5?.85:.5-.5*Math.cos(tm*1.6),d=2/(C+1),rr=d/2,R=1-rr,T=cl(1.7/d,3.5,8),L0=2.6,Lc=Math.max((T+1)*d*1.28,1.8),L=L0-(L0-Lc)*load,p=(L-3*d)/(T-2);
+ const yc=t=>t<1?d*t:t<T-1?d+p*(t-1):d+p*(T-2)+d*(t-T+1);
+ const pt=.34,cp=Math.cos(pt),sp=Math.sin(pt),sc=Math.min(w/2.5,(h-112)/3.25),ox=w/2,oy=h-18-sc*.46;
+ const pr=(x,y,z)=>{const X=x*Math.cos(yaw)+z*Math.sin(yaw),Z=-x*Math.sin(yaw)+z*Math.cos(yaw);return[ox+X*sc,oy-(y*cp-Z*sp)*sc,Z*cp+y*sp]};
+ const disc=(y,c)=>{const q=pr(0,y,0);cx.beginPath();cx.ellipse(q[0],q[1],1.1*sc,1.1*sc*sp,0,0,7);cx.fillStyle=c;cx.fill()};
+ disc(-.1,'#3c4349');disc(0,'#727b84');
+ const N=Math.round(T*52),S=20,a=Kb(C)-Ks(C),s=.5/C,ring=[],cs=[];
+ for(let j=0;j<=S;j++){const t=j/S*2*Math.PI;cs.push([Math.cos(t),Math.sin(t),tau(1,t+Math.PI/S,s,a)*load])}
+ for(let i=0;i<=N;i++){const t=i/N*T,o=t*2*Math.PI,c=Math.cos(o),n=Math.sin(o),y=yc(t)+rr;ring.push(cs.map(k=>pr((R-rr*k[0])*c,y+rr*k[1],(R-rr*k[0])*n)))}
+ const Q=[];for(let i=0;i<N;i++)for(let j=0;j<S;j++){const A=ring[i][j],B=ring[i+1][j],D=ring[i+1][j+1],E=ring[i][j+1];
+  const o=(i+.5)/N*T*2*Math.PI,m=(j+.5)/S*2*Math.PI,nr=-Math.cos(m),ny=Math.sin(m),nx0=nr*Math.cos(o),nz0=nr*Math.sin(o),nx=nx0*Math.cos(yaw)+nz0*Math.sin(yaw),nz=-nx0*Math.sin(yaw)+nz0*Math.cos(yaw);
+  if(nz*cp+ny*sp<-.12)continue;const li=cl(-.45*nx+.6*ny+.6*nz,0,1);Q.push([(A[2]+B[2]+D[2]+E[2]),A,B,D,E,rgb(heat(cs[j][2]*1.12),.74+.3*li+.3*li**14)])}
+ Q.sort((x,y)=>x[0]-y[0]);cx.lineWidth=.8;for(const q of Q){cx.beginPath();cx.moveTo(q[1][0],q[1][1]);for(let i=2;i<5;i++)cx.lineTo(q[i][0],q[i][1]);cx.closePath();cx.fillStyle=cx.strokeStyle=q[5];cx.fill();cx.stroke()}
+ const top=yc(T)+d+.0;const q=pr(0,top,0);cx.globalAlpha=.8;disc(top,'#59626a');cx.globalAlpha=1;cx.beginPath();cx.ellipse(q[0],q[1],1.1*sc,1.1*sc*sp,0,0,7);cx.strokeStyle='#2b3036';cx.lineWidth=2;cx.stroke();
+ const al=42+34*load;cx.strokeStyle=cx.fillStyle=ink;cx.lineWidth=5;cx.beginPath();cx.moveTo(q[0],q[1]-al-12);cx.lineTo(q[0],q[1]-12);cx.stroke();cx.beginPath();cx.moveTo(q[0]-10,q[1]-14);cx.lineTo(q[0]+10,q[1]-14);cx.lineTo(q[0],q[1]);cx.fill();cx.font='700 22px Barlow,Arial';cx.fillText('F',q[0]+16,q[1]-22)}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(run&&seen){tm+=dt;yaw+=dt*.25;spring()}requestAnimationFrame(loop)}
+let dragX=null;cv.onpointerdown=e=>{dragX=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dragX!==null){yaw-=(e.clientX-dragX)*.01;dragX=e.clientX;spring()}};cv.onpointerup=cv.onpointercancel=()=>dragX=null;
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'Pause':'Play'};$('play').textContent=run?'Pause':'Play';
+
+/* wire section */
+let stage=2,bs=1,ba=1,tok=0;
+const SV=[['Torsion','The torque FD/2 twists the wire. Equal stress all round the surface.',()=>1],['Add direct shear','The force F also acts across the section. It adds inside and subtracts outside.',()=>Ks(C)],['Add curvature','Inner fibres are shorter, so the same twist strains them more.',()=>Kb(C)]];
+$('steps').innerHTML=SV.map((v,i)=>`<button data-i="${i}" aria-pressed="false"><strong>${v[0]}</strong><span class="n" id="m${i}"></span><i>${v[1]}</i></button>`).join('');
+function section(){const el=$('sec'),W=el.clientWidth,r=Math.min(W*.27,135),x0=W/2,y0=r+52,s=bs*.5/C,a=ba*(Kb(C)-Ks(C));let o='';
+ const R=9,A=36;for(let i=0;i<R;i++)for(let j=0;j<A;j++){const q0=i/R*r,q1=(i+1)/R*r+.4,t0=j/A*2*Math.PI,t1=(j+1.06)/A*2*Math.PI,P=(q,t)=>`${f(x0-q*Math.cos(t),1)} ${f(y0-q*Math.sin(t),1)}`;o+=`<path d="M${P(q0,t0)}L${P(q1,t0)}L${P(q1,t1)}L${P(q0,t1)}Z" fill="${rgb(heat(tau((i+.5)/R,(t0+t1)/2,s,a)))}"/>`}
+ o+=`<circle cx="${x0}" cy="${y0}" r="${r}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ const ax=Math.max(8,x0-r*1.75);o+=`<path d="M${ax} 18V${y0+r}" stroke="var(--ink)" stroke-dasharray="14 5 3 5"/><text x="${ax+8}" y="28">Spring axis</text><text x="${x0}" y="${y0-r-12}" text-anchor="middle" style="font-weight:700">Wire section</text>`;
+ const g=y0+r+30,u=cl(W*.13,50,64),b=g+u*1.75,val=x=>x*(1+a*x)+s,X=x=>x0-x*r,Y=v=>b-v*u;
+ for(const x of[1,-1])o+=`<path d="M${X(x)} ${y0}V${b+u*1.15}" stroke="var(--line)"/>`;
+ let pa='';for(let i=0;i<=40;i++){const x=1-i/20;pa+=(i?'L':'M')+f(X(x),1)+' '+f(Y(val(x)),1)}
+ o+=`<path d="${pa}L${X(-1)} ${b}L${X(1)} ${b}Z" fill="var(--w)" opacity=".18"/><path d="${pa}" fill="none" stroke="var(--w)" stroke-width="3.5"/><path d="M${X(1)-14} ${b}H${X(-1)+14}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ const zi=val(1),zo=val(-1);o+=`<circle cx="${X(1)}" cy="${Y(zi)}" r="6" fill="var(--w)"/><circle cx="${X(-1)}" cy="${Y(zo)}" r="6" fill="var(--w)"/>
+ <text x="${X(1)-12}" y="${Y(zi)-2}" text-anchor="end" style="font-weight:700;font-size:20px">${f(zi,2)}τ₀</text><text x="${X(1)-12}" y="${Y(zi)+17}" text-anchor="end">inner</text>
+ <text x="${X(-1)+12}" y="${Y(zo)+2}" style="font-weight:700;font-size:20px">${f(-zo,2)}τ₀</text><text x="${X(-1)+12}" y="${Y(zo)+20}">outer</text>`;
+ el.setAttribute('height',b+u*1.15+14);el.innerHTML=o}
+function go(i){stage=i;const id=++tok,s0=bs,a0=ba,s1=i>0?1:0,a1=i>1?1:0,t0=performance.now();document.querySelectorAll('#steps button').forEach((e,j)=>e.setAttribute('aria-pressed',j===i));
+ const k=t=>{if(id!==tok)return;const u=still?1:cl((t-t0)/700,0,1),e=u*u*(3-2*u);bs=s0+(s1-s0)*e;ba=a0+(a1-a0)*e;section();if(u<1)requestAnimationFrame(k)};requestAnimationFrame(k)}
+let tid=[];const stop=()=>{tid.forEach(clearTimeout);tid=[]};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i)}};
+$('replay').onclick=()=>{stop();go(0);tid=[setTimeout(()=>go(1),1800),setTimeout(()=>go(2),3600)]};
+
+/* curves */
+const C0=2.5,C1=16,ml=44,mr=14;
+function curves(){const el=$('kc'),W=el.clientWidth,H=360,X=c=>ml+(c-C0)/(C1-C0)*(W-ml-mr),Y=k=>H-34-(k-1)/.8*(H-64);
+ const ln=F=>{let p='';for(let i=0;i<=120;i++){const c=C0+i/120*(C1-C0);p+=(i?'L':'M')+f(X(c),1)+' '+f(Y(F(c)),1)}return p};
+ let o=`<rect x="${X(4)}" y="14" width="${X(12)-X(4)}" height="${H-48}" fill="var(--bg)"/><text x="${X(8)}" y="${Y(1.8)+22}" text-anchor="middle">Recommended, C = 4 to 12</text>`;
+ for(const k of[1,1.2,1.4,1.6,1.8])o+=`<path d="M${ml} ${Y(k)}H${W-mr}" stroke="var(--line)"/><text x="${ml-8}" y="${Y(k)+5}" text-anchor="end">${f(k,1)}</text>`;
+ for(const c of[4,6,8,10,12,14,16])o+=`<text x="${X(c)}" y="${H-12}" text-anchor="middle">${c}</text>`;
+ o+=`<path d="${ln(Ks)}" fill="none" stroke="var(--s)" stroke-width="2.5"/><path d="${ln(Kw)}" fill="none" stroke="var(--w)" stroke-width="3"/><path d="${ln(Kb)}" fill="none" stroke="var(--b)" stroke-width="3"/>
+ <path d="M${X(C)} ${Y(1.8)+30}V${H-34}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ for(const[F,c]of[[Ks,'--s'],[Kw,'--w'],[Kb,'--b']])o+=`<circle cx="${X(C)}" cy="${Y(F(C))}" r="6" fill="var(${c})" stroke="var(--bg)" stroke-width="2"/>`;
+ const R=C>11;o+=`<text x="${X(C)+(R?-10:10)}" y="${Y(Kw(C))-14}" text-anchor="${R?'end':'start'}" ${C<6.2?'opacity="0"':''} style="font-weight:700;font-size:16px">C = ${f(C,1)}</text><text x="${ml}" y="10">Factor K</text><text x="${X(4.3)}" y="${Y(1.5)}" style="paint-order:stroke;stroke:var(--panel);stroke-width:3px;fill:var(--w);font-weight:700;font-size:16px">Wahl</text><text x="${X(2.6)}" y="${Y(1.225)}" style="paint-order:stroke;stroke:var(--panel);stroke-width:3px;fill:var(--b);font-weight:700;font-size:16px">Bergsträsser</text><text x="${X(9.5)}" y="${Y(1.012)}" text-anchor="middle" style="paint-order:stroke;stroke:var(--panel);stroke-width:3px;fill:var(--s);font-weight:700;font-size:16px">Direct shear only</text>`;
+ el.setAttribute('height',H);el.innerHTML=o;
+ const e2=$('kd'),h=150,D=c=>(Kw(c)/Kb(c)-1)*100,Z=v=>h-30-v/2*(h-64);let p='';for(let i=0;i<=80;i++){const c=C0+i/80*(C1-C0);p+=(i?'L':'M')+f(X(c),1)+' '+f(Z(D(c)),1)}
+ let q=`<text x="${ml}" y="16" style="font-weight:700">Wahl exceeds Bergsträsser by ${f(D(C),2)}% at C = ${f(C,1)}</text>`;for(const v of[0,1,2])q+=`<path d="M${ml} ${Z(v)}H${W-mr}" stroke="var(--line)"/><text x="${ml-8}" y="${Z(v)+5}" text-anchor="end">${v}%</text>`;
+ q+=`<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${X(C)}" cy="${Z(D(C))}" r="6" fill="var(--ink)"/><text x="${(ml+W-mr)/2}" y="${h-6}" text-anchor="middle">Spring index C</text>`;e2.setAttribute('height',h);e2.innerHTML=q}
+for(const id of['kc','kd']){const el=$(id);let on=false;const mv=e=>{const b=el.getBoundingClientRect();setC(C0+(e.clientX-b.left-ml)/(b.width-ml-mr)*(C1-C0))};el.onpointerdown=e=>{on=true;el.setPointerCapture(e.pointerId);mv(e)};el.onpointermove=e=>on&&mv(e);el.onpointerup=el.onpointercancel=()=>on=false}
+
+/* design */
+const num=(i,a,b,z)=>{const v=parseFloat($(i).value);return Number.isFinite(v)?cl(v,a,b):z};
+function design(){const m=M[$('mat').value],d=+$('wire').value,D=C*d,Fx=num('fmax',1,1e5,500),Fn=Math.min(num('fmin',0,1e5,0),Fx),N=num('coils',1,100,8),nt=num('target',1,10,1.5),pe=$('peen').checked;
+ const Sut=m[1]/d**m[2],Ssy=m[3]*Sut,Ssu=.67*Sut,Sa=pe?398:241,Sm=pe?534:379,Se=Sa/(1-Sm/Ssu),t0=8*Fx*D/(Math.PI*d**3);
+ const F=[['No factor','K = 1',1,'var(--line)'],['Direct shear only','K<sub>s</sub>',Ks(C),'var(--s)'],['Bergsträsser','K<sub>B</sub>',Kb(C),'var(--b)'],['Wahl','K<sub>W</sub>',Kw(C),'var(--w)']].map(x=>{const t=x[2]*t0,ta=t*(Fx-Fn)/2/Fx,tm=t*(Fx+Fn)/2/Fx;return[...x,t,Ssy/t,1/(ta/Se+tm/Ssu)]});
+ const mx=Math.max(Ssy,F[3][4])*1.06,cell=(n,v)=>`${n} = <span class="${v<nt?'bad':''}">${f(v,2)}</span>`;
+ $('bars').innerHTML=F.map(x=>`<div class="br"><div class="row"><span class="lab">${x[0]}, ${x[1]}${x[2]===1?'':' = '+f(x[2])}</span><span class="n"><b>${f(x[4],0)} MPa</b> &nbsp; ${cell('static n',x[5])} &nbsp; ${cell('fatigue n',x[6])}</span></div><div class="tr"><i style="width:${x[4]/mx*100}%;background:${x[3]}"></i><u style="left:${Ssy/mx*100}%"></u></div></div>`).join('')+`<p style="margin-top:12px"><small>Black line: allowable shear S<sub>sy</sub> = ${m[3]}S<sub>ut</sub> = ${f(Ssy,0)} MPa. Red values fall below your target n.</small></p>`;
+ const ok=F.map(x=>x[5]>=nt),okf=F.map(x=>x[6]>=nt),B=F[2];
+ let v=ok[0]&&!ok[2]?`Ignore curvature and the spring looks safe against yielding. Include it and static n drops from ${f(F[0][5],2)} to ${f(B[5],2)}, below your target of ${f(nt,2)}.`
+ :!ok[0]?`This spring misses the static target even before any correction. Use thicker wire or less load.`
+ :okf[0]&&!okf[2]?`Static strength is fine. In fatigue, the factor cuts n from ${f(F[0][6],2)} to ${f(B[6],2)}, below your target of ${f(nt,2)}.`
+ :!okf[2]?`Static strength is fine, but fatigue misses the target with or without a factor.`:`The spring meets the target in static and fatigue loading. The factor still uses up ${f((1-1/B[2])*100,0)}% of the apparent margin.`;
+ if(ok[2]!==ok[3])v+=' Here Wahl and Bergsträsser straddle the target, so treat it as marginal.';$('ver').textContent=v;
+ const G=m[4](d)*1e3,k=d**4*G/(8*D**3*N);$('facts').innerHTML=[[f(D,1)+' mm','Mean coil diameter D'],[f(k,k<10?2:1)+' N/mm','Spring rate k, same for every factor'],[f(Fx/k,1)+' mm','Deflection at max load'],[f(Sut,0)+' MPa','Tensile strength Sut']].map(x=>`<div><b class="n">${x[0]}</b><span>${x[1].replace('Sut','S<sub>ut</sub>')}</span></div>`).join('');
+ const wn=[];if(d<m[5]||d>m[6])wn.push(`Strength data for this wire covers ${m[5]} to ${m[6]} mm, so this result is an extrapolation.`);if(C<4||C>12)wn.push('C is outside the recommended 4 to 12.');if(parseFloat($('fmin').value)>Fx)wn.push('Min load exceeds max load, so the load is treated as constant.');$('warn').textContent=wn.join(' ');$('do').textContent=f(d,1)+' mm';
+ const req=F.map(x=>(x[2]*nt*8*Fx*C/(Math.PI*m[3]*m[1]))**(1/(2-m[2])));
+ $('wires').innerHTML=F.map((x,i)=>`<div><i style="width:${req[i]/req[3]*100}%;max-width:${req[i]/req[3]*190}px"></i><b class="n">${f(req[i],2)}</b><span>mm</span><span style="font-weight:700;margin-top:6px">${x[0]}</span><span>${i?'+'+f(((req[i]/req[0])**3-1)*100,0)+'% steel':'baseline'}</span></div>`).join('');
+ $('sh').textContent=`The correct factor asks for ${f(((req[2]/req[0])**3-1)*100,0)}% more steel`}
+
+function setC(v){C=Math.round(cl(v,3,16)*10)/10;all()}
+function all(){$('index-a').value=$('index-b').value=C;$('ca').textContent=$('cb').textContent=f(C,1);$('hw').textContent=f(Kw(C));$('hb').textContent=f(Kb(C));
+ $('cn').textContent=C<4?'Tight coil: hard to manufacture, strong curvature effect.':C>12?'Open coil: flimsy, may tangle or buckle.':'Within the recommended range, 4 to 12.';
+ SV.forEach((v,i)=>$('m'+i).textContent='× '+f(v[2](),2));const c=f(C,1);
+ $('ew').textContent=`At C = ${c}: ${f((4*C-1)/(4*C-4))} + ${f(.615/C)} = ${f(Kw(C))}`;$('eb').textContent=`At C = ${c}: ${f(4*C+2,1)} / ${f(4*C-3,1)} = ${f(Kb(C))}`;$('es').textContent=`At C = ${c}: ${f(Ks(C))}. This is torsion plus F/A, with no curvature.`;$('ec').textContent=`At C = ${c}: ${f(4*C/(4*C-3))}. This is the part that presetting relieves.`;
+ $('lowc').textContent=`At the same d and F, peak stress follows the product K·C. From C = 10 to C = 5, K rises ${f((Kb(5)/Kb(10)-1)*100,0)}% but the torque arm halves, so stress falls ${f((1-Kb(5)*5/(Kb(10)*10))*100,0)}%.`;
+ section();curves();design();if(!run)spring()}
+for(const i of['index-a','index-b'])$(i).oninput=e=>setC(+e.target.value);
+for(const i of['mat','wire','fmin','fmax','coils','target','peen'])$(i).addEventListener('input',design);
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.i];$('mat').value=p[1];$('wire').value=p[2];$('fmin').value=p[4];$('fmax').value=p[5];$('coils').value=p[6];$('target').value=p[7];$('peen').checked=false;setC(p[3])};
+$('steps').children[2].setAttribute('aria-pressed',true);
+all();spring();
+const ro=new ResizeObserver(()=>{section();curves();spring()});ro.observe($('kc'));ro.observe($('sec'));ro.observe(cv);
+const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(cv);
+requestAnimationFrame(loop);
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
