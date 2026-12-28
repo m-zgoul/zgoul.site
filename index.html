@@ -6,359 +6,207 @@
 <title>Dr. Moudar Zgoul | Mechanical Engineering, The University of Jordan</title>
 <meta name="description" content="Dr. Moudar H. A. Zgoul, Associate Professor and Chairman of the Department of Mechanical Engineering at The University of Jordan. Computational mechanics, FEA, adhesive bonding, physics-informed AI, robotics and engineering education.">
 <meta property="og:title" content="Dr. Moudar Zgoul">
-<meta property="og:description" content="Associate Professor & Chairman, Department of Mechanical Engineering, The University of Jordan">
+<meta property="og:description" content="Associate Professor &amp; Chairman, Department of Mechanical Engineering, The University of Jordan">
 <meta property="og:url" content="https://zgoul.site/">
 <meta property="og:type" content="profile">
+<meta property="og:image" content="https://zgoul.site/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0d12">
 <link rel="canonical" href="https://zgoul.site/">
 <link rel="me" href="https://orcid.org/0000-0002-9680-6572">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f2a3d'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23c9a54a' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230a0d12' d='M7 0h25v25l-7 7H0V7z'/%3E%3Cpath fill='%23e2b04e' d='M8 8h16v4.5L14.5 20H24v4H8v-4.5L17.5 12H8z'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#0f2a3d; --ink-2:#1d4057; --text:#28323a; --muted:#5d6b75;
-    --gold:#b8913a; --gold-soft:#f4ecd8; --bg:#fbfaf7; --card:#ffffff; --line:#e6e2d8;
-    --serif:"Source Serif 4",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:var(--sans);color:var(--text);background:var(--bg);line-height:1.65;font-size:16.5px}
-  a{color:var(--ink-2)}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-
-  /* nav */
-  header.nav{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-  .brand{font-family:var(--serif);font-weight:700;font-size:1.15rem;color:var(--ink);text-decoration:none;letter-spacing:.2px}
-  .brand span{color:var(--gold)}
-  nav ul{list-style:none;display:flex;gap:26px;margin:0;padding:0}
-  nav a{text-decoration:none;color:var(--muted);font-size:.92rem;font-weight:500}
-  nav a:hover{color:var(--ink)}
-  .menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:1rem;color:var(--ink);cursor:pointer}
-
-  /* hero */
-  .hero{background:linear-gradient(135deg,#0f2a3d 0%,#173a52 60%,#1f4a66 100%);color:#fff;position:relative;overflow:hidden}
-  .hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
-  .hero .wrap{position:relative;z-index:1;padding:96px 24px 88px;display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:center}
-  .eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;color:#e3c77e;font-weight:600;margin:0 0 14px}
-  .hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.2rem,4.6vw,3.3rem);line-height:1.12;margin:0 0 18px}
-  .hero .role{font-size:1.12rem;color:#d6e2ea;margin:0 0 26px;max-width:36em}
-  .hero .tagline{font-family:var(--serif);font-size:1.18rem;font-style:italic;color:#f1e6c8;border-left:3px solid var(--gold);padding-left:16px;margin:0 0 32px}
-  .btns{display:flex;gap:12px;flex-wrap:wrap}
-  .btn{display:inline-block;padding:12px 22px;border-radius:8px;font-weight:600;font-size:.94rem;text-decoration:none;transition:.2s}
-  .btn.primary{background:var(--gold);color:#13212c}
-  .btn.primary:hover{background:#cfa84b}
-  .btn.ghost{border:1px solid rgba(255,255,255,.35);color:#fff}
-  .btn.ghost:hover{background:rgba(255,255,255,.08)}
-  .facts{display:grid;gap:14px}
-  .fact{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:18px 20px}
-  .fact b{display:block;font-family:var(--serif);font-size:1.7rem;color:#f1d68f;line-height:1.1}
-  .fact span{font-size:.9rem;color:#c9d6df}
-
-  /* sections */
-  section{padding:84px 0;border-bottom:1px solid var(--line)}
-  section:nth-of-type(even){background:#f5f3ee}
-  .sec-head{margin-bottom:40px;max-width:720px}
-  .sec-head .eyebrow{color:var(--gold)}
-  h2{font-family:var(--serif);font-size:clamp(1.7rem,3vw,2.2rem);color:var(--ink);margin:0 0 12px;line-height:1.2}
-  .lead{color:var(--muted);font-size:1.05rem;margin:0}
-  .about-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:48px}
-  .about-grid p{margin:0 0 16px}
-  .side-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
-  .side-card h3{font-family:var(--serif);color:var(--ink);font-size:1.15rem;margin:0 0 14px}
-  .edu{list-style:none;padding:0;margin:0}
-  .edu li{padding:12px 0;border-top:1px solid var(--line)}
-  .edu li:first-child{border-top:0;padding-top:0}
-  .edu strong{display:block;color:var(--ink)}
-  .edu span{color:var(--muted);font-size:.92rem}
-
-  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;transition:.2s}
-  .card:hover{border-color:#d5c79f;box-shadow:0 10px 30px -18px rgba(15,42,61,.35);transform:translateY(-2px)}
-  .card .ic{width:42px;height:42px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;margin-bottom:14px}
-  .card .ic svg{width:22px;height:22px;stroke:var(--ink-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .card h3{font-family:var(--serif);color:var(--ink);font-size:1.16rem;margin:0 0 8px}
-  .card p{margin:0;color:var(--muted);font-size:.95rem}
-
-  .timeline{display:grid;gap:18px}
-  .tl{display:grid;grid-template-columns:200px 1fr;gap:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px}
-  .tl .k{font-weight:600;color:var(--gold);font-size:.88rem;text-transform:uppercase;letter-spacing:.08em}
-  .tl h3{margin:0 0 6px;font-family:var(--serif);color:var(--ink);font-size:1.12rem}
-  .tl p{margin:0;color:var(--muted);font-size:.95rem}
-
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-  .list-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
-  .list-card h3{font-family:var(--serif);color:var(--ink);font-size:1.2rem;margin:0 0 6px}
-  .list-card .sub{color:var(--muted);font-size:.92rem;margin:0 0 16px}
-  .list-card ul{margin:0;padding-left:0;list-style:none}
-  .list-card li{padding:10px 0 10px 22px;border-top:1px solid var(--line);position:relative}
-  .list-card li:first-child{border-top:0}
-  .list-card li::before{content:"";position:absolute;left:2px;top:19px;width:8px;height:8px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
-  .list-card li small{display:block;color:var(--muted)}
-
-  .current{margin-bottom:28px}
-  .current h3{font-family:var(--serif);color:var(--ink);font-size:1.2rem;margin:0 0 14px}
-  .current-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .course-link{display:flex;flex-direction:column;gap:6px;background:var(--ink);color:#fff;border-radius:14px;padding:22px 24px;text-decoration:none;transition:.2s}
-  .course-link:hover{background:var(--ink-2);transform:translateY(-2px)}
-  .course-link span{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:#e3c77e;font-weight:600}
-  .course-link b{font-family:var(--serif);font-size:1.18rem;line-height:1.3}
-  .course-link em{font-style:normal;font-size:.88rem;color:#c9d6df;margin-top:auto;padding-top:8px}
-  @media (max-width:860px){.current-grid{grid-template-columns:1fr}}
-  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
-  .contact-item{display:flex;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
-  .contact-item:first-child{border-top:0}
-  .contact-item .ic{flex:0 0 40px;height:40px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center}
-  .contact-item svg{width:20px;height:20px;stroke:var(--ink-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .contact-item b{display:block;color:var(--ink)}
-  .contact-item span{color:var(--muted);font-size:.95rem}
-  .profiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  .profiles a{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font-size:.88rem;font-weight:500;color:var(--ink-2)}
-  .profiles a:hover{border-color:var(--gold);background:var(--gold-soft)}
-  .hero-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:22px;font-size:.9rem}
-  .hero-links a{color:#e3c77e;text-decoration:none;border-bottom:1px solid rgba(227,199,126,.35)}
-  .hero-links a:hover{border-color:#e3c77e}
-
-  footer{background:var(--ink);color:#aebfcb;padding:34px 0;font-size:.9rem}
-  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  footer a{color:#e3c77e;text-decoration:none}
-
-  @media (max-width:860px){
-    .hero .wrap,.about-grid,.two,.contact-grid{grid-template-columns:1fr}
-    .hero .wrap{padding:64px 24px 60px;gap:36px}
-    .facts{grid-template-columns:repeat(3,1fr)}
-    .tl{grid-template-columns:1fr;gap:6px}
-    nav ul{display:none;position:absolute;top:64px;left:0;right:0;background:var(--bg);flex-direction:column;gap:0;border-bottom:1px solid var(--line)}
-    nav ul.open{display:flex}
-    nav li a{display:block;padding:14px 24px;border-top:1px solid var(--line)}
-    .menu-btn{display:block}
-    section{padding:64px 0}
-  }
-  @media (max-width:520px){ .facts{grid-template-columns:1fr} }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/home.css">
 </head>
-<body>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="bar">
+  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 0h25v25l-7 7H0V7zM8 8v4h9.500L8 19.500V24h16v-4h-9.500L24 12.500V8z"/></svg>Moudar Zgoul</a>
+  <nav aria-label="Main">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <ul class="links" id="links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#leadership">Leadership</a></li>
+      <li><a href="#teaching">Teaching</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a class="btn sm primary" href="#students">For students</a></li>
+    </ul>
+  </nav>
+</div></header>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top">M. <span>Zgoul</span></a>
-    <nav>
-      <button class="menu-btn" aria-label="Menu" onclick="document.getElementById('navlist').classList.toggle('open')">&#9776;</button>
-      <ul id="navlist" onclick="this.classList.remove('open')">
-        <li><a href="#about">About</a></li>
-        <li><a href="#research">Research</a></li>
-        <li><a href="#leadership">Leadership</a></li>
-        <li><a href="#teaching">Teaching</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
-
-<div class="hero" id="top">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow">Department of Mechanical Engineering &middot; The University of Jordan</p>
-      <h1>Dr. Moudar H.&nbsp;A. Zgoul</h1>
-      <p class="role">Associate Professor and Chairman of the Department of Mechanical Engineering, School of Engineering, The University of Jordan, Amman.</p>
-      <p class="tagline">Computational mechanics, physics-informed AI, and engineering design, from simulation to the classroom.</p>
-      <div class="btns">
-        <a class="btn primary" href="#research">Research interests</a>
-        <a class="btn ghost" href="#contact">Get in touch</a>
-      </div>
-      <div class="hero-links">
-        <a href="https://scholar.google.com/citations?hl=en&amp;user=N_8yRRkAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
-        <a href="https://orcid.org/0000-0002-9680-6572" target="_blank" rel="noopener">ORCID</a>
-        <a href="https://www.researchgate.net/profile/Moudar-Zgoul" target="_blank" rel="noopener">ResearchGate</a>
-        <a href="https://www.linkedin.com/in/moudarzgoul/" target="_blank" rel="noopener">LinkedIn</a>
-      </div>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>~24 years</b><span>of teaching and research at The University of Jordan</span></div>
-      <div class="fact"><b>PhD, Surrey</b><span>Adhesive bonding, University of Surrey, UK</span></div>
-      <div class="fact"><b>ISO/IEC 17025</b><span>Technical Assessor for laboratory accreditation</span></div>
+<main id="main">
+<section class="hero wrap">
+  <div class="intro">
+    <h1>Dr. Moudar<br>Zgoul</h1>
+    <p class="role">Associate Professor and Chairman of the <strong>Department of Mechanical Engineering</strong> at <strong>The University of Jordan</strong>, Amman.</p>
+    <p class="tagline">Computational mechanics, physics-informed AI, and engineering design, from simulation to the classroom.</p>
+    <div class="btns">
+      <a class="btn primary" href="#research">See my research</a>
+      <a class="btn" href="#contact">Get in touch</a>
     </div>
   </div>
+  <figure class="plate">
+    <canvas data-field="kirsch" role="img" aria-label="Stress around a circular hole in a plate under tension. The stress peaks at three times the applied stress on the two edges of the hole at right angles to the load."></canvas>
+    <figcaption>
+      <p>Stress around a hole in a loaded plate. It peaks at three times the applied stress, σ, at right angles to the load.</p>
+      <label><span>Turn the load</span><input type="range" min="0" max="180" value="90" data-angle><output data-angle-out>90°</output></label>
+    </figcaption>
+  </figure>
+</section>
+
+<section id="about" class="sec wrap about">
+  <h2>Mechanics, modelling and education</h2>
+  <div class="prose">
+    <p>I am an Associate Professor of Mechanical Engineering at The University of Jordan, where I have taught and carried out research for nearly 24 years. I currently chair the Department of Mechanical Engineering, and I have previously held dual department chairmanships.</p>
+    <p>My work sits at the intersection of computational mechanics and intelligent systems: finite element simulation, mathematical modelling and applied mechanics, combined with neural networks and physics-informed machine learning. Applications range from adhesively bonded joints and hyperelastic materials to robotics, mechatronic systems, wearable exoskeletons and aerospace components.</p>
+    <p>Alongside research, I am committed to engineering education and quality assurance: outcome-based curriculum design, ABET-aligned assessment, laboratory accreditation as an ISO/IEC 17025 Technical Assessor, and graduate employability. I have also served in national leadership roles with IAESTE Jordan, supporting international technical internships for engineering students.</p>
+  </div>
+  <dl class="cred">
+    <div><dt>PhD, Mechanical Engineering</dt><dd>University of Surrey, United Kingdom. Thesis area: adhesive bonding.</dd></div>
+    <div><dt>BSc, Mechanical Engineering</dt><dd>The University of Jordan, Amman.</dd></div>
+    <div><dt>ISO/IEC 17025</dt><dd>Technical Assessor for laboratory accreditation.</dd></div>
+    <div><dt>Arabic and English</dt><dd>Fluent in both.</dd></div>
+  </dl>
+</section>
+
+<section id="research" class="sec wrap">
+  <h2>Research interests</h2>
+  <p class="lead">Simulation-driven and data-driven methods for the analysis, design and control of mechanical systems.</p>
+  <ul class="topics">
+      <li><svg class="fig" viewBox="0 0 240 150" aria-hidden="true"><path d="M25.3 104.4L20.0 104.0L20.0 98.0L28.4 98.4Z" class="f1"/><path d="M30.5 105.7L25.3 104.4L28.4 98.4L36.6 99.6Z" class="f1"/><path d="M28.4 98.4L20.0 98.0L20.0 87.1L33.9 87.4Z" class="f1"/><path d="M35.4 107.7L30.5 105.7L36.6 99.6L44.6 101.5Z" class="f2"/><path d="M36.6 99.6L28.4 98.4L33.9 87.4L47.7 88.4Z" class="f2"/><path d="M33.9 87.4L20.0 87.1L20.0 72.9L41.1 73.2Z" class="f2"/><path d="M41.1 73.2L20.0 72.9L20.0 56.1L49.6 56.3Z" class="f2"/><path d="M47.7 88.4L33.9 87.4L41.1 73.2L62.1 74.0Z" class="f2"/><path d="M54.0 138.0L53.6 132.7L52.3 127.5L50.3 122.6L47.5 118.0L44.0 114.0L40.0 110.5L35.4 107.7L30.5 105.7L25.3 104.4L20.0 104.0"/><path d="M65.3 138.0L64.9 131.7L63.7 125.4L61.8 119.5L59.2 113.8L56.0 108.7L52.2 104.1L44.6 101.5L36.6 99.6L28.4 98.4L20.0 98.0"/><path d="M85.9 138.0L85.6 129.8L84.6 121.7L83.0 113.8L80.7 106.2L77.9 99.0L74.6 92.3L61.3 90.1L47.7 88.4L33.9 87.4L20.0 87.1"/><path d="M112.7 138.0L112.4 127.4L111.6 116.8L110.3 106.5L108.5 96.3L106.3 86.5L103.6 77.1L83.0 75.3L62.1 74.0L41.1 73.2L20.0 72.9"/><path d="M144.4 138.0L144.2 124.5L143.6 111.1L142.7 97.8L141.4 84.6L139.8 71.7L138.0 59.1L108.7 57.8L79.2 56.9L49.6 56.3L20.0 56.1"/><path d="M180.3 138.0L180.2 121.3L179.9 104.5L179.4 87.9L178.7 71.3L177.9 54.9L176.9 38.6L137.8 37.9L98.6 37.5L59.3 37.2L20.0 37.1"/><path d="M220.0 138.0L220.0 117.7L220.0 97.3L220.0 77.0L220.0 56.7L220.0 36.3L220.0 16.0L170.0 16.0L120.0 16.0L70.0 16.0L20.0 16.0"/><path d="M54.0 138.0L65.3 138.0L85.9 138.0L112.7 138.0L144.4 138.0L180.3 138.0L220.0 138.0"/><path d="M53.6 132.7L64.9 131.7L85.6 129.8L112.4 127.4L144.2 124.5L180.2 121.3L220.0 117.7"/><path d="M52.3 127.5L63.7 125.4L84.6 121.7L111.6 116.8L143.6 111.1L179.9 104.5L220.0 97.3"/><path d="M50.3 122.6L61.8 119.5L83.0 113.8L110.3 106.5L142.7 97.8L179.4 87.9L220.0 77.0"/><path d="M47.5 118.0L59.2 113.8L80.7 106.2L108.5 96.3L141.4 84.6L178.7 71.3L220.0 56.7"/><path d="M44.0 114.0L56.0 108.7L77.9 99.0L106.3 86.5L139.8 71.7L177.9 54.9L220.0 36.3"/><path d="M40.0 110.5L52.2 104.1L74.6 92.3L103.6 77.1L138.0 59.1L176.9 38.6L220.0 16.0"/><path d="M35.4 107.7L44.6 101.5L61.3 90.1L83.0 75.3L108.7 57.8L137.8 37.9L170.0 16.0"/><path d="M30.5 105.7L36.6 99.6L47.7 88.4L62.1 74.0L79.2 56.9L98.6 37.5L120.0 16.0"/><path d="M25.3 104.4L28.4 98.4L33.9 87.4L41.1 73.2L49.6 56.3L59.3 37.2L70.0 16.0"/><path d="M20.0 104.0L20.0 98.0L20.0 87.1L20.0 72.9L20.0 56.1L20.0 37.1L20.0 16.0"/></svg>
+        <h3>Finite Element Analysis &amp; Computational Mechanics</h3>
+        <p>Nonlinear FEA, constitutive modelling and numerical simulation of structures and materials.</p></li>
+      <li><svg class="fig" viewBox="0 0 240 150" aria-hidden="true"><path d="M80.0 76.0L80.0 35.0L82.0 38.8L84.0 42.1L86.0 45.1L88.0 47.7L90.0 50.0L92.0 52.0L94.0 53.8L96.0 55.4L98.0 56.7L100.0 57.9L102.0 59.0L104.0 59.8L106.0 60.6L108.0 61.2L110.0 61.7L112.0 62.2L114.0 62.5L116.0 62.7L118.0 62.8L120.0 62.9L122.0 62.8L124.0 62.7L126.0 62.5L128.0 62.2L130.0 61.7L132.0 61.2L134.0 60.6L136.0 59.8L138.0 59.0L140.0 57.9L142.0 56.7L144.0 55.4L146.0 53.8L148.0 52.0L150.0 50.0L152.0 47.7L154.0 45.1L156.0 42.1L158.0 38.8L160.0 35.0L160.0 76.0Z" class="f2"/><path d="M80.0 35.0L82.0 38.8L84.0 42.1L86.0 45.1L88.0 47.7L90.0 50.0L92.0 52.0L94.0 53.8L96.0 55.4L98.0 56.7L100.0 57.9L102.0 59.0L104.0 59.8L106.0 60.6L108.0 61.2L110.0 61.7L112.0 62.2L114.0 62.5L116.0 62.7L118.0 62.8L120.0 62.9L122.0 62.8L124.0 62.7L126.0 62.5L128.0 62.2L130.0 61.7L132.0 61.2L134.0 60.6L136.0 59.8L138.0 59.0L140.0 57.9L142.0 56.7L144.0 55.4L146.0 53.8L148.0 52.0L150.0 50.0L152.0 47.7L154.0 45.1L156.0 42.1L158.0 38.8L160.0 35.0" class="g"/><path d="M80 76H160"/><path d="M12 90H160V108H12ZM80 114H228V132H80Z"/><path d="M80 108H160V114H80Z" class="f1"/><path d="M80 24V84M160 24V84" class="d"/></svg>
+        <h3>Adhesive Bonding &amp; Hyperelastic Materials</h3>
+        <p>Mechanics of bonded joints, filled and hybrid adhesives, and hyperelastic material models.</p></li>
+      <li><svg class="fig" viewBox="0 0 240 150" aria-hidden="true"><path d="M24 45L70 27" class="d"/><path d="M24 45L70 59" class="d"/><path d="M24 45L70 91" class="d"/><path d="M24 45L70 123" class="d"/><path d="M24 75L70 27" class="d"/><path d="M24 75L70 59" class="d"/><path d="M24 75L70 91" class="d"/><path d="M24 75L70 123" class="d"/><path d="M24 105L70 27" class="d"/><path d="M24 105L70 59" class="d"/><path d="M24 105L70 91" class="d"/><path d="M24 105L70 123" class="d"/><path d="M70 27L116 27" class="d"/><path d="M70 27L116 59" class="d"/><path d="M70 27L116 91" class="d"/><path d="M70 27L116 123" class="d"/><path d="M70 59L116 27" class="d"/><path d="M70 59L116 59" class="d"/><path d="M70 59L116 91" class="d"/><path d="M70 59L116 123" class="d"/><path d="M70 91L116 27" class="d"/><path d="M70 91L116 59" class="d"/><path d="M70 91L116 91" class="d"/><path d="M70 91L116 123" class="d"/><path d="M70 123L116 27" class="d"/><path d="M70 123L116 59" class="d"/><path d="M70 123L116 91" class="d"/><path d="M70 123L116 123" class="d"/><path d="M116 27L156 75" class="d"/><path d="M116 59L156 75" class="d"/><path d="M116 91L156 75" class="d"/><path d="M116 123L156 75" class="d"/><circle cx="24" cy="45" r="5" class="n"/><circle cx="24" cy="75" r="5" class="n"/><circle cx="24" cy="105" r="5" class="n"/><circle cx="70" cy="27" r="5" class="n"/><circle cx="70" cy="59" r="5" class="n"/><circle cx="70" cy="91" r="5" class="n"/><circle cx="70" cy="123" r="5" class="n"/><circle cx="116" cy="27" r="5" class="n"/><circle cx="116" cy="59" r="5" class="n"/><circle cx="116" cy="91" r="5" class="n"/><circle cx="116" cy="123" r="5" class="n"/><circle cx="156" cy="75" r="6" class="f1"/><path d="M176 30V120M176 75H230"/><path d="M176.0 45.0L177.3 47.0L178.6 50.3L179.9 54.5L181.2 59.4L182.5 64.7L183.8 70.0L185.1 75.1L186.4 79.8L187.7 83.8L189.0 87.0L190.3 89.4L191.6 90.8L192.9 91.3L194.2 91.0L195.5 89.9L196.8 88.1L198.1 85.8L199.4 83.2L200.7 80.4L202.0 77.6L203.3 74.9L204.6 72.4L205.9 70.2L207.2 68.5L208.5 67.3L209.8 66.5L211.1 66.3L212.4 66.5L213.7 67.1L215.0 68.1L216.3 69.3L217.6 70.7L218.9 72.2L220.2 73.7L221.5 75.1L222.8 76.4L224.1 77.6L225.4 78.5L226.7 79.1L228.0 79.5" class="g"/></svg>
+        <h3>Physics-Informed Neural Networks</h3>
+        <p>PINNs, surrogate modelling and machine learning embedded with governing physics.</p></li>
+      <li><svg class="fig" viewBox="0 0 240 150" aria-hidden="true"><path d="M22.0 134V133.0H32.0V134Z"/><path d="M35.2 134V130.4H45.2V134Z"/><path d="M48.4 134V125.0H58.4V134Z"/><path d="M61.6 134V108.9H71.6V134Z" class="f2"/><path d="M74.8 134V93.9H84.8V134Z" class="f2"/><path d="M88.0 134V57.0H98.0V134Z" class="f2"/><path d="M101.2 134V43.8H111.2V134Z" class="f2"/><path d="M114.4 134V29.5H124.4V134Z" class="f2"/><path d="M127.6 134V35.8H137.6V134Z" class="f2"/><path d="M140.8 134V68.0H150.8V134Z" class="f2"/><path d="M154.0 134V85.3H164.0V134Z" class="f2"/><path d="M167.2 134V113.3H177.2V134Z" class="f2"/><path d="M180.4 134V123.4H190.4V134Z"/><path d="M193.6 134V130.7H203.6V134Z"/><path d="M206.8 134V133.0H216.8V134Z"/><path d="M16.0 133.7L19.5 133.5L22.9 133.3L26.4 133.0L29.9 132.7L33.3 132.1L36.8 131.4L40.3 130.5L43.7 129.3L47.2 127.8L50.7 126.0L54.1 123.7L57.6 120.9L61.1 117.6L64.5 113.7L68.0 109.2L71.5 104.1L74.9 98.4L78.4 92.2L81.9 85.6L85.3 78.6L88.8 71.4L92.3 64.2L95.7 57.2L99.2 50.7L102.7 44.7L106.1 39.5L109.6 35.3L113.1 32.2L116.5 30.5L120.0 30.0L123.5 30.9L126.9 33.2L130.4 36.6L133.9 41.2L137.3 46.6L140.8 52.9L144.3 59.6L147.7 66.7L151.2 73.9L154.7 81.0L158.1 87.9L161.6 94.4L165.1 100.4L168.5 105.9L172.0 110.8L175.5 115.1L178.9 118.8L182.4 121.9L185.9 124.5L189.3 126.7L192.8 128.4L196.3 129.8L199.7 130.9L203.2 131.7L206.7 132.3L210.1 132.8L213.6 133.2L217.1 133.4L220.5 133.6L224.0 133.7" class="g"/><path d="M10 134H230"/></svg>
+        <h3>Uncertainty Quantification &amp; Design of Experiments</h3>
+        <p>Monte Carlo methods, polynomial chaos, response surface methodology and optimization.</p></li>
+      <li><svg class="fig" viewBox="0 0 240 150" aria-hidden="true"><path d="M184.3 126.0L184.2 121.0L183.9 116.0L183.3 111.0L182.6 106.1L181.6 101.2L180.4 96.3L179.0 91.5L177.4 86.8L175.6 82.1L173.5 77.6L171.3 73.1L168.9 68.7L166.3 64.4L163.5 60.3L160.6 56.2L157.4 52.4L154.1 48.6L150.7 45.0L147.0 41.5L143.3 38.3L139.4 35.1L135.3 32.2L131.2 29.4L126.9 26.8L122.5 24.4L118.0 22.2L113.4 20.2L108.7 18.5L104.0 16.9L99.2 15.5L94.3 14.3L89.4 13.3L84.5 12.6L79.5 12.1L74.5 11.8L69.5 11.7L64.5 11.8L59.5 12.2L54.6 12.7L49.6 13.5" class="d"/><path d="M152.3 126.0L152.2 122.1L151.9 118.2L151.5 114.3L150.8 110.5L150.0 106.6L149.0 102.9L147.8 99.1L146.4 95.5L144.9 91.9L143.2 88.4L141.3 84.9L139.3 81.6L137.1 78.3L134.8 75.2L132.3 72.2L129.7 69.3L126.9 66.5L124.0 63.9L121.0 61.4L117.9 59.0L114.6 56.9L111.3 54.8L107.9 52.9L104.4 51.2L100.8 49.7L97.1 48.3L93.4 47.1L89.6 46.1L85.8 45.2L82.0 44.6L78.1 44.1L74.2 43.8L70.3 43.7L66.4 43.8L62.5 44.0L58.6 44.5L54.7 45.1L50.9 45.9L47.1 46.9L43.4 48.1" class="d"/><path d="M44 134H96M52 134V126H88V134"/><path d="M70.0 126.0L89.5 67.2L163.2 59.8" class="t"/><circle cx="70.0" cy="126.0" r="7" class="n"/><circle cx="89.5" cy="67.2" r="7" class="n"/><path d="M163.2 59.8l14 -12M163.2 59.8l16 8" class="g"/><circle cx="163.2" cy="59.8" r="5" class="f1"/></svg>
+        <h3>Robotics, Mechatronics &amp; Exoskeletons</h3>
+        <p>Intelligent control, lower-limb exoskeletons, robotic manipulators and AI-assisted prosthetics.</p></li>
+      <li><svg class="fig" viewBox="0 0 240 150" aria-hidden="true"><path d="M120.0 71.0L120.0 74.0M120.0 71.0L120.0 44.0M120.0 71.0L97.0 86.0M120.0 71.0L97.0 56.0M120.0 71.0L143.0 86.0M120.0 71.0L143.0 56.0M120.0 71.0L120.0 98.0M120.0 71.0L120.0 68.0M120.0 41.0L120.0 44.0M120.0 41.0L120.0 14.0M120.0 41.0L97.0 56.0M120.0 41.0L97.0 26.0M120.0 41.0L143.0 56.0M120.0 41.0L143.0 26.0M120.0 41.0L120.0 68.0M120.0 41.0L120.0 38.0M97.0 83.0L97.0 86.0M97.0 83.0L97.0 56.0M97.0 83.0L74.0 98.0M97.0 83.0L74.0 68.0M97.0 83.0L120.0 98.0M97.0 83.0L120.0 68.0M97.0 83.0L97.0 110.0M97.0 83.0L97.0 80.0M97.0 53.0L97.0 56.0M97.0 53.0L97.0 26.0M97.0 53.0L74.0 68.0M97.0 53.0L74.0 38.0M97.0 53.0L120.0 68.0M97.0 53.0L120.0 38.0M97.0 53.0L97.0 80.0M97.0 53.0L97.0 50.0M74.0 95.0L74.0 98.0M74.0 95.0L74.0 68.0M74.0 95.0L51.0 110.0M74.0 95.0L51.0 80.0M74.0 95.0L97.0 110.0M74.0 95.0L97.0 80.0M74.0 95.0L74.0 122.0M74.0 95.0L74.0 92.0M74.0 65.0L74.0 68.0M74.0 65.0L74.0 38.0M74.0 65.0L51.0 80.0M74.0 65.0L51.0 50.0M74.0 65.0L97.0 80.0M74.0 65.0L97.0 50.0M74.0 65.0L74.0 92.0M74.0 65.0L74.0 62.0M143.0 83.0L143.0 86.0M143.0 83.0L143.0 56.0M143.0 83.0L120.0 98.0M143.0 83.0L120.0 68.0M143.0 83.0L166.0 98.0M143.0 83.0L166.0 68.0M143.0 83.0L143.0 110.0M143.0 83.0L143.0 80.0M143.0 53.0L143.0 56.0M143.0 53.0L143.0 26.0M143.0 53.0L120.0 68.0M143.0 53.0L120.0 38.0M143.0 53.0L166.0 68.0M143.0 53.0L166.0 38.0M143.0 53.0L143.0 80.0M143.0 53.0L143.0 50.0M120.0 95.0L120.0 98.0M120.0 95.0L120.0 68.0M120.0 95.0L97.0 110.0M120.0 95.0L97.0 80.0M120.0 95.0L143.0 110.0M120.0 95.0L143.0 80.0M120.0 95.0L120.0 122.0M120.0 95.0L120.0 92.0M120.0 65.0L120.0 68.0M120.0 65.0L120.0 38.0M120.0 65.0L97.0 80.0M120.0 65.0L97.0 50.0M120.0 65.0L143.0 80.0M120.0 65.0L143.0 50.0M120.0 65.0L120.0 92.0M120.0 65.0L120.0 62.0M97.0 107.0L97.0 110.0M97.0 107.0L97.0 80.0M97.0 107.0L74.0 122.0M97.0 107.0L74.0 92.0M97.0 107.0L120.0 122.0M97.0 107.0L120.0 92.0M97.0 107.0L97.0 134.0M97.0 107.0L97.0 104.0M97.0 77.0L97.0 80.0M97.0 77.0L97.0 50.0M97.0 77.0L74.0 92.0M97.0 77.0L74.0 62.0M97.0 77.0L120.0 92.0M97.0 77.0L120.0 62.0M97.0 77.0L97.0 104.0M97.0 77.0L97.0 74.0M166.0 95.0L166.0 98.0M166.0 95.0L166.0 68.0M166.0 95.0L143.0 110.0M166.0 95.0L143.0 80.0M166.0 95.0L189.0 110.0M166.0 95.0L189.0 80.0M166.0 95.0L166.0 122.0M166.0 95.0L166.0 92.0M166.0 65.0L166.0 68.0M166.0 65.0L166.0 38.0M166.0 65.0L143.0 80.0M166.0 65.0L143.0 50.0M166.0 65.0L189.0 80.0M166.0 65.0L189.0 50.0M166.0 65.0L166.0 92.0M166.0 65.0L166.0 62.0M143.0 107.0L143.0 110.0M143.0 107.0L143.0 80.0M143.0 107.0L120.0 122.0M143.0 107.0L120.0 92.0M143.0 107.0L166.0 122.0M143.0 107.0L166.0 92.0M143.0 107.0L143.0 134.0M143.0 107.0L143.0 104.0M143.0 77.0L143.0 80.0M143.0 77.0L143.0 50.0M143.0 77.0L120.0 92.0M143.0 77.0L120.0 62.0M143.0 77.0L166.0 92.0M143.0 77.0L166.0 62.0M143.0 77.0L143.0 104.0M143.0 77.0L143.0 74.0M120.0 119.0L120.0 122.0M120.0 119.0L120.0 92.0M120.0 119.0L97.0 134.0M120.0 119.0L97.0 104.0M120.0 119.0L143.0 134.0M120.0 119.0L143.0 104.0M120.0 119.0L120.0 146.0M120.0 119.0L120.0 116.0M120.0 89.0L120.0 92.0M120.0 89.0L120.0 62.0M120.0 89.0L97.0 104.0M120.0 89.0L97.0 74.0M120.0 89.0L143.0 104.0M120.0 89.0L143.0 74.0M120.0 89.0L120.0 116.0M120.0 89.0L120.0 86.0" class="d"/><path d="M120.0 14.0L189.0 50.0L120.0 86.0L51.0 50.0ZM189.0 50.0L189.0 110.0L120.0 146.0L51.0 110.0L51.0 50.0M120.0 86.0L120.0 146.0" class="g"/></svg>
+        <h3>Additive Manufacturing &amp; Generative Design</h3>
+        <p>Topology optimization, lattice structures and manufacturing-constrained design.</p></li>
+      <li><svg class="fig" viewBox="0 0 240 150" aria-hidden="true"><path d="M4 4C42 22 76 46 124 122" class="d"/><path d="M52 4C90 22 124 46 172 122" class="d"/><path d="M100 4C138 22 172 46 220 122" class="d"/><path d="M148 4C186 22 220 46 268 122" class="d"/><path d="M38.0 44.0L38.7 43.6L39.9 43.4L41.6 43.4L43.7 43.7L46.2 44.3L49.0 45.1L52.1 46.2L55.4 47.7L58.9 49.4L62.5 51.5L66.1 53.9L69.7 56.6L73.3 59.6L76.7 62.9L80.0 66.4L83.2 70.0L86.2 73.8L89.0 77.5L91.7 81.3L94.1 85.0L96.3 88.6L98.2 92.0L99.9 95.2L101.4 98.1L102.6 100.6L103.6 102.7L104.3 104.5L104.9 105.7L105.2 106.5L105.3 106.7L105.3 106.7L105.2 106.5L104.7 105.9L104.0 104.8L102.9 103.4L101.6 101.6L100.0 99.5L98.1 97.1L95.9 94.5L93.5 91.6L90.8 88.5L87.9 85.4L84.8 82.1L81.5 78.8L78.1 75.5L74.5 72.3L70.9 69.2L67.2 66.1L63.5 63.3L59.8 60.6L56.3 58.1L52.8 55.9L49.7 53.8L46.7 51.9L44.2 50.3L42.0 48.8L40.2 47.5L38.9 46.3L38.1 45.4L37.8 44.6L38.0 44.0Z"/><path d="M86.0 44.0L86.7 43.6L87.9 43.4L89.6 43.4L91.7 43.7L94.2 44.3L97.0 45.1L100.1 46.2L103.4 47.7L106.9 49.4L110.5 51.5L114.1 53.9L117.7 56.6L121.3 59.6L124.7 62.9L128.0 66.4L131.2 70.0L134.2 73.8L137.0 77.5L139.7 81.3L142.1 85.0L144.3 88.6L146.2 92.0L147.9 95.2L149.4 98.1L150.6 100.6L151.6 102.7L152.3 104.5L152.9 105.7L153.2 106.5L153.3 106.7L153.3 106.7L153.2 106.5L152.7 105.9L152.0 104.8L150.9 103.4L149.6 101.6L148.0 99.5L146.1 97.1L143.9 94.5L141.5 91.6L138.8 88.5L135.9 85.4L132.8 82.1L129.5 78.8L126.1 75.5L122.5 72.3L118.9 69.2L115.2 66.1L111.5 63.3L107.8 60.6L104.3 58.1L100.8 55.9L97.7 53.8L94.7 51.9L92.2 50.3L90.0 48.8L88.2 47.5L86.9 46.3L86.1 45.4L85.8 44.6L86.0 44.0Z" class="f1"/><path d="M134.0 44.0L134.7 43.6L135.9 43.4L137.6 43.4L139.7 43.7L142.2 44.3L145.0 45.1L148.1 46.2L151.4 47.7L154.9 49.4L158.5 51.5L162.1 53.9L165.7 56.6L169.3 59.6L172.7 62.9L176.0 66.4L179.2 70.0L182.2 73.8L185.0 77.5L187.7 81.3L190.1 85.0L192.3 88.6L194.2 92.0L195.9 95.2L197.4 98.1L198.6 100.6L199.6 102.7L200.3 104.5L200.9 105.7L201.2 106.5L201.3 106.7L201.3 106.7L201.2 106.5L200.7 105.9L200.0 104.8L198.9 103.4L197.6 101.6L196.0 99.5L194.1 97.1L191.9 94.5L189.5 91.6L186.8 88.5L183.9 85.4L180.8 82.1L177.5 78.8L174.1 75.5L170.5 72.3L166.9 69.2L163.2 66.1L159.5 63.3L155.8 60.6L152.3 58.1L148.8 55.9L145.7 53.8L142.7 51.9L140.2 50.3L138.0 48.8L136.2 47.5L134.9 46.3L134.1 45.4L133.8 44.6L134.0 44.0Z"/></svg>
+        <h3>Aerospace Components</h3>
+        <p>Turbofan blade geometry, materials, and erosion and corrosion behaviour.</p></li>
+      <li><svg class="fig" viewBox="0 0 240 150" aria-hidden="true"><path d="M128.7 36.6L168.3 103.6M161.3 99.9L168.3 103.6L168.4 95.6M161.0 120.0L81.0 120.0M87.9 115.9L81.0 120.0L87.9 124.1M70.7 105.4L110.3 38.4M110.4 46.4L110.3 38.4L103.3 42.1"/><circle cx="120" cy="22" r="11" class="f1"/><circle cx="178" cy="120" r="11" class="n"/><circle cx="62" cy="120" r="11" class="n"/><text x="138" y="26">Outcomes</text><text x="196" y="124">Teach</text><text x="44" y="124" text-anchor="end">Assess</text></svg>
+        <h3>Engineering Education</h3>
+        <p>Outcome-based curricula, accreditation, active and online learning, and graduate employability.</p></li>
+  </ul>
+</section>
+
+<div data-tone="light">
+<section id="leadership" class="sec wrap">
+  <h2>Academic leadership</h2>
+  <ol class="roles">
+      <li><span class="k">Department Chair</span><h3>Chairman, Department of Mechanical Engineering</h3><p>The University of Jordan. Leading the department's programmes, ABET-aligned quality processes and new programme development, including an integrated 4+1 BSc/MSc pathway in Mechanical Engineering.</p></li>
+      <li><span class="k">New Programmes</span><h3>Aeronautics Engineering programme &amp; Joint PhD with TUHH</h3><p>Contributed to launching the Aeronautics Engineering programme in partnership with Joramco, and a joint PhD programme in Mechanical Engineering with Hamburg University of Technology (TUHH), Germany.</p></li>
+      <li><span class="k">Accreditation</span><h3>ISO/IEC 17025 Technical Assessor</h3><p>Assessing the technical competence of testing and calibration laboratories. Also active in ABET outcomes assessment and in reviewing programmes for accreditation.</p></li>
+      <li><span class="k">International</span><h3>IAESTE Jordan &amp; EU-funded projects</h3><p>National leadership roles with IAESTE Jordan, and curriculum development in the EU-funded Eng-Inc project on graduate employability through innovation, networking and collaboration.</p></li>
+      <li><span class="k">Peer Review</span><h3>External evaluator</h3><p>External evaluation of academic promotion cases for universities in the region, and examination of graduate theses.</p></li>
+  </ol>
+  <a class="btn" href="/me-department/" target="_blank" rel="noopener">See the department at a glance</a>
+</section>
 </div>
 
-<section id="about">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">About</p>
-      <h2>Engineering mechanics, modelling and education</h2>
+<section id="teaching" class="sec wrap">
+  <h2>Teaching</h2>
+  <div class="doors" id="students">
+    <div>
+      <h3>Courses this semester</h3>
+      <ul>
+        <li><a href="/courses/machine-design-1/" target="_blank" rel="noopener"><b>Machine Design I</b><span data-count=machine-design-1>Course page and resources</span></a></li>
+        <li><a href="/courses/materials-science/" target="_blank" rel="noopener"><b>Materials Science for Mechanical Engineers</b><span data-count=materials-science>Course page and resources</span></a></li>
+        <li><a href="/courses/rapid-prototyping/" target="_blank" rel="noopener"><b>Rapid Prototyping</b><span data-count=rapid-prototyping>Course page and resources</span></a></li>
+      </ul>
     </div>
-    <div class="about-grid">
-      <div>
-        <p>I am an Associate Professor of Mechanical Engineering at The University of Jordan, where I have taught and carried out research for nearly 24 years. I currently chair the Department of Mechanical Engineering, and I have previously held dual department chairmanships.</p>
-        <p>My work sits at the intersection of computational mechanics and intelligent systems: finite element simulation, mathematical modelling and applied mechanics, combined with neural networks and physics-informed machine learning. Applications range from adhesively bonded joints and hyperelastic materials to robotics, mechatronic systems, wearable exoskeletons and aerospace components.</p>
-        <p>Alongside research, I am committed to engineering education and quality assurance: outcome-based curriculum design, ABET-aligned assessment, laboratory accreditation as an ISO/IEC 17025 Technical Assessor, and graduate employability. I have also served in national leadership roles with IAESTE Jordan, supporting international technical internships for engineering students.</p>
-      </div>
-      <aside class="side-card">
-        <h3>Education</h3>
-        <ul class="edu">
-          <li><strong>PhD, Mechanical Engineering</strong><span>University of Surrey, United Kingdom<br>Thesis area: Adhesive bonding</span></li>
-          <li><strong>BSc, Mechanical Engineering</strong><span>The University of Jordan, Amman</span></li>
-        </ul>
-        <h3 style="margin-top:24px">Languages</h3>
-        <p style="margin:0;color:var(--muted)">Arabic and English (fluent)</p>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<section id="research">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Research</p>
-      <h2>Research interests</h2>
-      <p class="lead">Simulation-driven and data-driven methods for the analysis, design and control of mechanical systems.</p>
-    </div>
-    <div class="cards">
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
-        <h3>Finite Element Analysis &amp; Computational Mechanics</h3>
-        <p>Nonlinear FEA, constitutive modelling and numerical simulation of structures and materials.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg></div>
-        <h3>Adhesive Bonding &amp; Hyperelastic Materials</h3>
-        <p>Mechanics of bonded joints, filled and hybrid adhesives, and hyperelastic material models.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6.8l3.2 4M7 17.2l3.2-4M14 11.2L17 7M14 12.8l3 4.2"/></svg></div>
-        <h3>Physics-Informed Neural Networks</h3>
-        <p>PINNs, surrogate modelling and machine learning embedded with governing physics.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20c2-10 4-14 7-14s5 4 7 14"/></svg></div>
-        <h3>Uncertainty Quantification &amp; Design of Experiments</h3>
-        <p>Monte Carlo methods, polynomial chaos, response surface methodology and optimization.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 20v-6l4-4 3 3 5-5"/><circle cx="18" cy="8" r="2"/><circle cx="6" cy="20" r="1.5"/></svg></div>
-        <h3>Robotics, Mechatronics &amp; Exoskeletons</h3>
-        <p>Intelligent control, lower-limb exoskeletons, robotic manipulators and AI-assisted prosthetics.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
-        <h3>Additive Manufacturing &amp; Generative Design</h3>
-        <p>Topology optimization, lattice structures and manufacturing-constrained design.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 16l20-8-6 10-3-4-4 3z"/></svg></div>
-        <h3>Aerospace Components</h3>
-        <p>Turbofan blade geometry, materials, and erosion and corrosion behaviour.</p></div>
-      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg></div>
-        <h3>Engineering Education</h3>
-        <p>Outcome-based curricula, accreditation, active and online learning, and graduate employability.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="leadership">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Leadership &amp; Service</p>
-      <h2>Academic leadership</h2>
-    </div>
-    <div class="timeline">
-      <div class="tl"><div class="k">Department Chair</div><div>
-        <h3>Chairman, Department of Mechanical Engineering</h3>
-        <p>The University of Jordan. Leading the department's programmes, ABET-aligned quality processes and new programme development, including an integrated 4+1 BSc/MSc pathway in Mechanical Engineering.</p></div></div>
-      <div class="tl"><div class="k">New Programmes</div><div>
-        <h3>Aeronautics Engineering programme &amp; Joint PhD with TUHH</h3>
-        <p>Contributed to launching the Aeronautics Engineering programme in partnership with Joramco, and a joint PhD programme in Mechanical Engineering with Hamburg University of Technology (TUHH), Germany.</p></div></div>
-      <div class="tl"><div class="k">Accreditation</div><div>
-        <h3>ISO/IEC 17025 Technical Assessor</h3>
-        <p>Assessing the technical competence of testing and calibration laboratories. Also active in ABET outcomes assessment and in reviewing programmes for accreditation.</p></div></div>
-      <div class="tl"><div class="k">International</div><div>
-        <h3>IAESTE Jordan &amp; EU-funded projects</h3>
-        <p>National leadership roles with IAESTE Jordan, and curriculum development in the EU-funded Eng-Inc project on graduate employability through innovation, networking and collaboration.</p></div></div>
-      <div class="tl"><div class="k">Peer Review</div><div>
-        <h3>External evaluator</h3>
-        <p>External evaluation of academic promotion cases for universities in the region, and examination of graduate theses.</p></div></div>
-    </div>
-    <div class="current" style="margin:28px 0 0">
-      <h3>The department</h3>
-      <div class="current-grid">
-        <a class="course-link" href="/me-department/" target="_blank" rel="noopener"><span>The University of Jordan</span><b>Department of Mechanical Engineering</b><em>Programs, students, research &amp; labs at a glance &rarr;</em></a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="teaching">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Teaching &amp; Supervision</p>
-      <h2>Courses and student research</h2>
-    </div>
-    <div class="current">
-      <h3>Teaching this semester</h3>
-      <div class="current-grid">
-        <a class="course-link" href="/courses/rapid-prototyping/" target="_blank" rel="noopener"><span>0914530</span><b>Rapid Prototyping</b><em>Course page &amp; resources &rarr;</em></a>
-        <a class="course-link" href="/courses/materials-science/" target="_blank" rel="noopener"><span>Undergraduate</span><b>Materials Science for Mechanical Engineers</b><em>Course page &amp; resources &rarr;</em></a>
-        <a class="course-link" href="/courses/machine-design-1/" target="_blank" rel="noopener"><span>Undergraduate</span><b>Machine Design I</b><em>Course page &amp; resources &rarr;</em></a>
-      </div>
-    </div>
-    <div class="current">
+    <div>
       <h3>Student services</h3>
-      <div class="current-grid">
-        <a class="course-link" href="/advising/" target="_blank" rel="noopener"><span>Form EXC-01-18-01e</span><b>Academic Advising</b><em>Fill in &amp; print the advising form &rarr;</em></a>
-        <a class="course-link" href="/office-hours/" target="_blank" rel="noopener"><span>Mechanical Engineering</span><b>Faculty Office Hours</b><em>Weekly timetable &amp; who&rsquo;s available now &rarr;</em></a>
-        <a class="course-link" href="/grades/" target="_blank" rel="noopener"><span>Machine Design &middot; Rapid Prototyping &middot; Materials Science</span><b>Student Grades</b><em>Check your grade &amp; the class average &rarr;</em></a>
-      </div>
+      <ul>
+        <li><a href="/grades/" target="_blank" rel="noopener"><b>Student Grades</b><span>Check your grade and the class average</span></a></li>
+        <li><a href="/office-hours/" target="_blank" rel="noopener"><b>Faculty Office Hours</b><span>Weekly timetable and who is available</span></a></li>
+        <li><a href="/advising/" target="_blank" rel="noopener"><b>Academic Advising</b><span>Fill in and print form EXC-01-18-01e</span></a></li>
+      </ul>
     </div>
-    <div class="two">
-      <div class="list-card">
-        <h3>Courses</h3>
-        <p class="sub">Undergraduate and graduate teaching</p>
-        <ul>
-          <li>Computational Mechanics &amp; Advanced Techniques<small>Graduate: FEA, PINNs, uncertainty quantification, design of experiments, AI for mechanics</small></li>
-          <li>Machine Design I &amp; II<small>Undergraduate core design sequence</small></li>
-          <li>Rapid Prototyping<small>Senior elective: additive manufacturing and design for AM</small></li>
-          <li>Materials Science for Mechanical Engineers<small>Structure, imperfections, diffusion, mechanical properties and phase diagrams</small></li>
-          <li>Materials Laboratory<small>Third-year experimental mechanics and materials testing</small></li>
-        </ul>
-      </div>
-      <div class="list-card">
-        <h3>Supervision</h3>
-        <p class="sub">Selected MSc thesis and senior design topics</p>
-        <ul>
-          <li>AI-enhanced prosthetic limb design and optimization</li>
-          <li>Vision-guided robotic arms and flexible end-effectors</li>
-          <li>AI-based bearing fault detection</li>
-          <li>Active vehicle suspension control</li>
-          <li>Generative design, topology optimization and lattice energy absorbers</li>
-          <li>Turbine blade erosion</li>
-        </ul>
-      </div>
+  </div>
+
+  <h2 class="mid">Labs you can run</h2>
+  <p class="lead">Interactive lectures I built for my courses. Each one opens in the browser.</p>
+  <ul class="labs">
+      <li><a href="/courses/materials-science/iron-carbon-system.html" target="_blank" rel="noopener"><span class="shot"><img src="/assets/labs/iron-carbon.webp" alt="" width="1400" height="828" loading="lazy"></span><h3>The Iron-Carbon System</h3><p>Cool a steel and watch its microstructure form.</p></a></li>
+      <li><a href="/courses/machine-design-1/wahl-bergstrasser-factors.html" target="_blank" rel="noopener"><span class="shot"><img src="/assets/labs/spring.webp" alt="" width="1300" height="1110" loading="lazy"></span><h3>Wahl and Bergsträsser Factors</h3><p>A live 3D spring, with shear stress crowding the inner coil.</p></a></li>
+      <li><a href="/courses/materials-science/slip-systems.html" target="_blank" rel="noopener"><span class="shot"><img src="/assets/labs/slip-systems.webp" alt="" width="960" height="844" loading="lazy"></span><h3>Slip Systems Explorer</h3><p>Turn FCC, BCC and HCP cells and count their slip systems.</p></a></li>
+      <li><a href="/courses/machine-design-1/why-jacks-hold.html" target="_blank" rel="noopener"><span class="shot"><img src="/assets/labs/jack.webp" alt="" width="960" height="684" loading="lazy"></span><h3>Why Jacks Hold</h3><p>Crank a scissor jack and see when the screw locks itself.</p></a></li>
+      <li><a href="/courses/machine-design-1/bolt-threads-and-frusta.html" target="_blank" rel="noopener"><span class="shot"><img src="/assets/labs/bolted-joint.webp" alt="" width="960" height="754" loading="lazy"></span><h3>Bolt Threads and Frusta</h3><p>An M16 bolted joint, solved step by step.</p></a></li>
+  </ul>
+
+  <div class="lists">
+    <div>
+      <h3>Courses taught</h3>
+      <dl>
+        <dt>Computational Mechanics &amp; Advanced Techniques</dt><dd>Graduate: FEA, PINNs, uncertainty quantification, design of experiments, AI for mechanics</dd>
+        <dt>Machine Design I &amp; II</dt><dd>Undergraduate core design sequence</dd>
+        <dt>Rapid Prototyping</dt><dd>Senior elective: additive manufacturing and design for AM</dd>
+        <dt>Materials Science for Mechanical Engineers</dt><dd>Structure, imperfections, diffusion, mechanical properties and phase diagrams</dd>
+        <dt>Materials Laboratory</dt><dd>Third-year experimental mechanics and materials testing</dd>
+      </dl>
+    </div>
+    <div>
+      <h3>Selected MSc thesis and senior design topics</h3>
+      <ul>
+        <li>AI-enhanced prosthetic limb design and optimization</li>
+        <li>Vision-guided robotic arms and flexible end-effectors</li>
+        <li>AI-based bearing fault detection</li>
+        <li>Active vehicle suspension control</li>
+        <li>Generative design, topology optimization and lattice energy absorbers</li>
+        <li>Turbine blade erosion</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section id="contact">
+<section id="contact" class="contact">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Contact</p>
-      <h2>Get in touch</h2>
-      <p class="lead">Prospective graduate students, collaborators and industry partners are welcome to get in touch.</p>
-    </div>
-    <div class="contact-grid">
-      <div>
-        <div class="contact-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
-          <div><b>Office</b><span>Department of Mechanical Engineering<br>School of Engineering, The University of Jordan<br>Amman 11942, Jordan</span></div></div>
-      </div>
-      <div>
-        <div class="contact-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg></div>
-          <div><b>Department</b><span>Mechanical Engineering, The University of Jordan<br><a href="https://www.ju.edu.jo" target="_blank" rel="noopener">www.ju.edu.jo</a></span></div></div>
-        <div class="contact-item"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></div>
-          <div><b>Academic profiles</b><span class="profiles">
-            <a href="https://scholar.google.com/citations?hl=en&amp;user=N_8yRRkAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
-            <a href="https://orcid.org/0000-0002-9680-6572" target="_blank" rel="noopener">ORCID</a>
-            <a href="https://www.researchgate.net/profile/Moudar-Zgoul" target="_blank" rel="noopener">ResearchGate</a>
-            <a href="https://www.linkedin.com/in/moudarzgoul/" target="_blank" rel="noopener">LinkedIn</a>
-          </span></div></div>
-      </div>
+    <h2>Get in touch</h2>
+    <p class="lead">Prospective graduate students, collaborators and industry partners are welcome.</p>
+    <div class="reach">
+      <address>Department of Mechanical Engineering<br>School of Engineering, The University of Jordan<br>Amman 11942, Jordan<br><a href="https://www.ju.edu.jo" target="_blank" rel="noopener">www.ju.edu.jo</a></address>
+      <ul class="profiles" aria-label="Academic profiles">
+        <li><a class="btn" href="https://scholar.google.com/citations?hl=en&amp;user=N_8yRRkAAAAJ" target="_blank" rel="noopener">Google Scholar</a></li>
+        <li><a class="btn" href="https://orcid.org/0000-0002-9680-6572" target="_blank" rel="noopener">ORCID</a></li>
+        <li><a class="btn" href="https://www.researchgate.net/profile/Moudar-Zgoul" target="_blank" rel="noopener">ResearchGate</a></li>
+        <li><a class="btn" href="https://www.linkedin.com/in/moudarzgoul/" target="_blank" rel="noopener">LinkedIn</a></li>
+      </ul>
     </div>
   </div>
 </section>
+</main>
 
-<footer>
-  <div class="wrap">
-    <span>&copy; <script>document.write(new Date().getFullYear())</script> Moudar H. A. Zgoul</span>
-    <span><a href="#top">Back to top &uarr;</a></span>
-  </div>
-</footer>
+<footer class="foot"><div class="wrap">
+  <span>&copy; <span data-year>2026</span> Moudar H. A. Zgoul</span>
+  <a href="#top">Back to top</a>
+</div></footer>
 
+<script src="/assets/site.js"></script>
+<script src="/assets/field.js"></script>
+<script src="/courses/resources.js"></script>
+<script>
+// Resource counts come from courses/resources.js, so they stay current.
+document.querySelectorAll('[data-count]').forEach(function (n) {
+  var c = (window.COURSES || {})[n.dataset.count], k = c && c.resources ? c.resources.length : 0;
+  if (k) n.textContent = k + (k === 1 ? ' resource' : ' resources');
+});
+</script>
 <script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

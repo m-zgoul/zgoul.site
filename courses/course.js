@@ -32,8 +32,7 @@
     html += '<a class="res" href="' + esc(r.url) + '" target="_blank" rel="noopener">' +
       '<span class="type">' + esc(r.type || 'Resource') + '</span>' +
       '<h3>' + esc(r.title) + '</h3>' +
-      (r.desc ? '<p>' + esc(r.desc) + '</p>' : '') +
-      '<span class="open">Open &rarr;</span></a>';
+      (r.desc ? '<p>' + esc(r.desc) + '</p>' : '') + '</a>';
   });
   html += '</div>';
   root.innerHTML = html;
