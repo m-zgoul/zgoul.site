@@ -1,6 +1,6 @@
 /* Dithered engineering fields for zgoul.site.
    <canvas data-field="kirsch|grains|gyroid">. A value per cell is drawn through an
-   ordered 4x4 Bayer dither, so the picture resolves out of gold pixels.
+   ordered 4x4 Bayer dither, so the picture resolves out of blue pixels.
 
    kirsch: von Mises stress round a circular hole in a wide plate under uniaxial
    tension (Kirsch solution). Far from the hole the stress is 1; at the hole's edge,
@@ -68,14 +68,14 @@
       var load = angle * Math.PI / 180, s = STEP - 1.4;
       cells.forEach(function (c) {
         var v = c.v(load) * reveal; if (v <= c.t) return;
-        ctx.fillStyle = v > 1.05 ? '#fff0cd' : v > 0.6 ? '#e2b04e' : v > 0.3 ? '#a37c33' : '#5b4823';
+        ctx.fillStyle = v > 1.05 ? '#e8f3ff' : v > 0.6 ? '#7fb3f5' : v > 0.3 ? '#4378bd' : '#2c4d80';
         ctx.fillRect(c.x, c.y, s, s);
       });
       if (mode === 'kirsch') marks(load);
     }
     function marks(load) {
       var a = W * 0.135, c = W / 2, ux = Math.cos(load), uy = -Math.sin(load);
-      ctx.strokeStyle = '#f2f4f6'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#f3f7fd'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(c, c, a, 0, 7); ctx.stroke();
       [1, -1].forEach(function (d) {
         var x = c + ux * d * W * 0.36, y = c + uy * d * W * 0.36, L = W * 0.1, tx = x + ux * d * L, ty = y + uy * d * L;
@@ -85,8 +85,8 @@
         });
         ctx.stroke();
       });
-      ctx.fillStyle = '#f2f4f6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '600 ' + Math.max(14, W * 0.032) + 'px "Chakra Petch",sans-serif';
+      ctx.fillStyle = '#f3f7fd'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 ' + Math.max(14, W * 0.032) + 'px Calibri,Carlito,sans-serif';
       [1, -1].forEach(function (d) { ctx.fillText('3σ', c - uy * d * a * 0.68, c + ux * d * a * 0.68); });
     }
     function tick() {
