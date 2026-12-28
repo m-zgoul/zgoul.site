@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Student Grades | Dr. Moudar Zgoul</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230a0d12' d='M7 0h25v25l-7 7H0V7z'/%3E%3Cpath fill='%23e2b04e' d='M8 8h16v4.5L14.5 20H24v4H8v-4.5L17.5 12H8z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230a1730' d='M7 0h25v25l-7 7H0V7z'/%3E%3Cpath fill='%237fb3f5' d='M8 8h16v4.5L14.5 20H24v4H8v-4.5L17.5 12H8z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 <style>
   body { min-height:100vh; padding:clamp(24px,8vh,88px) 18px; }
   .card { width:100%; max-width:500px; margin-inline:auto; background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:clamp(22px,5vw,40px); }
-  .back { display:inline-flex; align-items:center; min-height:44px; font:500 15px var(--display); color:var(--dim); text-decoration:none; }
-  .back:hover { color:var(--gold); }
+  .back { display:inline-flex; align-items:center; min-height:44px; font:500 17px var(--display); color:var(--dim); text-decoration:none; }
+  .back:hover { color:var(--accent); }
   h1 { margin:10px 0 12px; font-size:clamp(34px,8vw,44px); }
   .sub { margin:0 0 26px; color:var(--dim); }
-  label { display:block; font:600 15px var(--display); color:var(--fg); margin:18px 0 8px; }
-  input, select { width:100%; min-height:50px; padding:10px 14px; font:16px var(--text); border:1px solid var(--line-strong); border-radius:12px; background:var(--ground); color:var(--fg); }
+  label { display:block; font:600 17px var(--display); color:var(--fg); margin:18px 0 8px; }
+  input, select { width:100%; min-height:50px; padding:10px 14px; font:18px var(--text); border:1px solid var(--line-strong); border-radius:12px; background:var(--ground); color:var(--fg); }
   input::placeholder { color:var(--dim); }
-  input:focus, select:focus { outline:2px solid var(--gold); outline-offset:1px; }
-  button { margin-top:28px; width:100%; min-height:52px; font:600 16px var(--display); color:var(--on-gold); background:var(--gold); border:0; border-radius:99px; cursor:pointer; }
-  button:hover { background:color-mix(in srgb,var(--gold) 82%,#fff); }
+  input:focus, select:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  button { margin-top:28px; width:100%; min-height:52px; font:600 18px var(--display); color:var(--on-accent); background:var(--accent); border:0; border-radius:99px; cursor:pointer; }
+  button:hover { background:color-mix(in srgb,var(--accent) 82%,#fff); }
   button:disabled { opacity:.6; cursor:wait; }
   .error { margin-top:18px; color:#ff9d8a; font-weight:500; }
-  .result { margin-top:26px; border-top:1px solid var(--gold); }
+  .result { margin-top:26px; border-top:1px solid var(--accent); }
   .result table { width:100%; border-collapse:collapse; }
   .result th { text-align:left; color:var(--dim); font-weight:400; padding:13px 0; width:45%; }
   .result td { font-weight:600; color:var(--fg); padding:13px 0; font-variant-numeric:tabular-nums; }
