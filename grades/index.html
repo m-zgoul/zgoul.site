@@ -5,31 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Student Grades | Dr. Moudar Zgoul</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f2a3d'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23c9a54a' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230a0d12' d='M7 0h25v25l-7 7H0V7z'/%3E%3Cpath fill='%23e2b04e' d='M8 8h16v4.5L14.5 20H24v4H8v-4.5L17.5 12H8z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
 <style>
-  :root { --ink:#0f2a3d; --text:#28323a; --muted:#5d6b75; --gold:#b8913a; --gold-soft:#f4ecd8; --bg:#fbfaf7; --card:#fff; --line:#e6e2d8; --err:#a12b1f; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); display:flex; justify-content:center; padding:48px 16px; }
-  .card { background:var(--card); width:100%; max-width:480px; border:1px solid var(--line); border-top:4px solid var(--gold); border-radius:12px; box-shadow:0 6px 24px rgba(15,42,61,.07); padding:30px; }
-  .back { display:inline-block; font-size:.88rem; color:var(--muted); text-decoration:none; margin-bottom:14px; }
-  .back:hover { color:var(--ink); }
-  h1 { margin:0 0 4px; font-family:"Source Serif 4",Georgia,serif; font-size:1.8rem; color:var(--ink); }
-  .sub { margin:0 0 22px; color:var(--muted); font-size:.95rem; }
-  label { display:block; font-weight:600; font-size:.9rem; color:var(--ink); margin:14px 0 6px; }
-  input, select { width:100%; min-height:44px; padding:10px 12px; font:16px Inter,sans-serif; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); }
-  input:focus, select:focus { outline:2px solid var(--gold); border-color:var(--gold); }
-  button { margin-top:22px; width:100%; min-height:46px; font:600 1rem Inter,sans-serif; color:#fff; background:var(--ink); border:0; border-radius:8px; cursor:pointer; }
-  button:hover { background:#1d4057; }
+  body { min-height:100vh; padding:clamp(24px,8vh,88px) 18px; }
+  .card { width:100%; max-width:500px; margin-inline:auto; background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:clamp(22px,5vw,40px); }
+  .back { display:inline-flex; align-items:center; min-height:44px; font:500 15px var(--display); color:var(--dim); text-decoration:none; }
+  .back:hover { color:var(--gold); }
+  h1 { margin:10px 0 12px; font-size:clamp(34px,8vw,44px); }
+  .sub { margin:0 0 26px; color:var(--dim); }
+  label { display:block; font:600 15px var(--display); color:var(--fg); margin:18px 0 8px; }
+  input, select { width:100%; min-height:50px; padding:10px 14px; font:16px var(--text); border:1px solid var(--line-strong); border-radius:12px; background:var(--ground); color:var(--fg); }
+  input::placeholder { color:var(--dim); }
+  input:focus, select:focus { outline:2px solid var(--gold); outline-offset:1px; }
+  button { margin-top:28px; width:100%; min-height:52px; font:600 16px var(--display); color:var(--on-gold); background:var(--gold); border:0; border-radius:99px; cursor:pointer; }
+  button:hover { background:color-mix(in srgb,var(--gold) 82%,#fff); }
   button:disabled { opacity:.6; cursor:wait; }
-  .error { margin-top:16px; color:var(--err); font-weight:500; }
-  .result { margin-top:22px; background:var(--gold-soft); border-radius:10px; padding:6px 18px; }
+  .error { margin-top:18px; color:#ff9d8a; font-weight:500; }
+  .result { margin-top:26px; border-top:1px solid var(--gold); }
   .result table { width:100%; border-collapse:collapse; }
-  .result th { text-align:left; color:var(--muted); font-weight:500; padding:10px 0; width:45%; }
-  .result td { font-weight:600; color:var(--ink); padding:10px 0; font-variant-numeric:tabular-nums; }
-  .result tr + tr { border-top:1px solid rgba(184,145,58,.25); }
-  #rName { font-family:"Noto Naskh Arabic",Inter,serif; font-size:1.05rem; }
+  .result th { text-align:left; color:var(--dim); font-weight:400; padding:13px 0; width:45%; }
+  .result td { font-weight:600; color:var(--fg); padding:13px 0; font-variant-numeric:tabular-nums; }
+  .result tr + tr { border-top:1px solid var(--line); }
+  #rName { font-family:"Noto Naskh Arabic",var(--text); font-size:1.05rem; }
   .hidden { display:none; }
 </style>
 </head>
