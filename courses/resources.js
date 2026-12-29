@@ -83,6 +83,8 @@ window.COURSES = {
         desc: "Set loads, supports and a material budget, watch the stiffest shape form live, then compare saved designs on a mass against flexibility chart. Includes three class activities." },
       { title: "From CAD Model to 3D Printer", url: "/courses/rapid-prototyping/cad-to-3d-printer.html", type: "Interactive infographic", topic: "From CAD to print",
         desc: "One flanged bushing followed from design and mesh export through orientation, slicing and G-code, with a working mini slicer and a pre-print checklist." },
+      { title: "G-code: Reading a 3D Printer's Program", url: "/courses/rapid-prototyping/g-code.html", type: "Interactive lecture", topic: "G-code",
+        desc: "Take a G-code line apart, work out what a short program draws, compare absolute and relative moves, and play a full 29-command print step by step." },
       { title: "3D Printer Firmware: Main Ideas", url: "/courses/rapid-prototyping/printer-firmware.html", type: "Interactive lecture", topic: "Printer firmware",
         desc: "How firmware turns a G-code line into motor pulses, Marlin, Klipper and RepRapFirmware compared, and what happens when a thermistor slips out." },
       { title: "Why Prints Fail: the Test Boat Atlas", url: "/courses/rapid-prototyping/print-failures.html", type: "Interactive lab", topic: "Print quality",
