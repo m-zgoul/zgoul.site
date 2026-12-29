@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compression spring designer</title>
+<meta name="claude:search" content="An interactive calculator for designing static helical compression springs from round wire. Students enter load, deflection, safety factor, wire sizes, end type and material, then compare trial designs, see why each is accepted or rejected, squeeze a to-scale spring and read the worked equations. Petrol band with a steel spring above plain tables and forms. Also called a coil spring calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1719);--ink:light-dark(#13262b,#e6eff0);--soft:light-dark(#52666b,#a3b6ba);--panel:light-dark(#eef3f3,#16252a);--line:light-dark(#c9d5d6,#30454b);--band:light-dark(#0f4350,#0a323d);--pick:light-dark(#d8eaed,#1d3d46);--bad:light-dark(#b3261e,#ff9c8f);--ok:light-dark(#0b6b57,#6fd3b8);--s1:light-dark(#0b7fb0,#2a9bd0);--s2:light-dark(#d9481f,#e2603a);--hot:#ff7a55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,42px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:19px}
+p{margin:0 0 12px;max-width:68ch}
+#app{display:grid;grid-template-columns:minmax(0,1fr)}
+#hero{background:var(--band);color:#fff;padding:24px max(16px,3vw)}
+aside{background:var(--panel);padding:24px max(16px,3vw)}
+#rest{padding:28px max(16px,3vw) 48px;display:grid;gap:44px;grid-template-columns:minmax(0,1fr);align-content:start}
+@media(min-width:1000px){#app{grid-template-columns:350px minmax(0,1fr);grid-template-rows:auto 1fr}aside{grid-column:1;grid-row:1/3;padding:24px}#hero{grid-column:2}#rest{grid-column:2}}
+fieldset{border:0;border-top:1px solid var(--line);margin:0 0 18px;padding:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+legend{font-weight:600;padding:0 8px 0 0}
+label{display:block;font-size:14px;color:var(--soft);line-height:1.3}
+label.w{grid-column:1/-1}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px}
+input:not([type=range]),select{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+button{border:1px solid currentColor;background:none;color:inherit;padding:8px 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.note{font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#err{background:var(--bad);color:var(--bg);padding:12px 14px;border-radius:6px;font-weight:500;margin-bottom:16px}
+[hidden]{display:none!important}
+.stale{opacity:.35}
+#best{font-size:18px;margin:8px 0 0;max-width:none}
+#spring{display:block;width:100%;height:clamp(190px,27vw,290px);margin:8px 0}
+#spring text{fill:#fff;font:500 14px Barlow,"Segoe UI",sans-serif}
+#load{width:100%;accent-color:var(--hot);margin:0}
+#hero label{color:#fff}
+#read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0 0}
+#read div{border-top:1px solid #ffffff55;padding-top:6px;font-size:14px}
+#read b{display:block;font:700 26px/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--soft);vertical-align:bottom}
+th:first-child,td:first-child,.l{text-align:left}
+.name{position:sticky;left:0;background:var(--bg)}
+#checks td,#rChecks td{padding:8px 6px}#checks td:first-child,#rChecks td:first-child{white-space:normal}
+tbody tr.on td{background:var(--pick)}
+td button{min-height:44px;padding:4px 10px;font-weight:600}
+tr.on td button{background:var(--ink);color:var(--bg)}
+#trials tbody tr{cursor:pointer}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+#trials td.bad{text-decoration:underline;text-underline-offset:4px}
+.two{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1240px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#chart{display:block;width:100%;height:290px}
+#chart text{fill:var(--soft);font:14px Barlow,"Segoe UI",sans-serif}
+#chart .pt{cursor:pointer}
+#tip{min-height:24px;font-size:15px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+ol{margin:0;padding:0;list-style:none}
+#steps li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
+#steps code{font:16px/1.6 Cambria,"Times New Roman",serif;overflow-wrap:anywhere}
+#steps strong{font-weight:600}
+@media(min-width:760px){#steps li{grid-template-columns:200px minmax(0,1fr)}#steps code{grid-column:2}}
+@media(max-width:600px){#trials table{font-size:14px}#trials th,#trials td{padding:8px 7px}}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="hero" aria-label="Spring drawing">
+  <h1>Compression spring designer</h1>
+  <p id="best" aria-live="polite"></p>
+  <svg id="spring" role="img" aria-label="Side view of the selected spring, to scale"></svg>
+  <label for="load">Squeeze the spring: drag from no load to solid</label>
+  <input type="range" id="load" min="0" max="1000" step="0.1" value="869.6">
+  <div class="row"><button type="button" data-load="free">Free</button><button type="button" data-load="work">Maximum working load</button><button type="button" data-load="solid">Solid</button></div>
+  <div id="read"></div>
+</section>
+
+<aside>
+  <h2>Problem data</h2>
+  <div id="err" role="alert" hidden></div>
+  <form id="form" autocomplete="off">
+    <fieldset><legend>Load</legend>
+      <label>Maximum force (N)<input id="F" inputmode="decimal"></label>
+      <label>Given<select id="given"><option value="y">Deflection</option><option value="k">Rate</option></select></label>
+      <label class="w"><span id="yLab">Maximum deflection (mm)</span><input id="y" inputmode="decimal"></label>
+      <label>Safety factor at solid<input id="ns" inputmode="decimal"></label>
+      <label>Clash allowance ξ<input id="xi" inputmode="decimal"></label>
+    </fieldset>
+    <fieldset><legend>Wire and ends</legend>
+      <label class="w">Wire diameters (mm): a list, or start:step:stop<input id="d"></label>
+      <label class="w">End type<select id="ends"><option value="1">Plain</option><option value="2">Plain and ground</option><option value="3">Squared</option><option value="4">Squared and ground</option></select></label>
+    </fieldset>
+    <fieldset><legend>Material</legend>
+      <label class="w">Wire material<select id="mode"><option value="1">Music wire</option><option value="2">Hard-drawn</option><option value="3">Custom</option><option value="4">Compare music and hard-drawn</option></select></label>
+    </fieldset>
+    <div id="mats"></div>
+    <p class="note">The presets approximate a lecture example. Check them against your course table.</p>
+    <fieldset><legend>Limits (leave blank for no limit)</legend>
+      <label>Spring index C, min<input id="cLo" inputmode="decimal"></label>
+      <label>Spring index C, max<input id="cHi" inputmode="decimal"></label>
+      <label>Active coils Na, min<input id="nLo" inputmode="decimal"></label>
+      <label>Active coils Na, max<input id="nHi" inputmode="decimal"></label>
+      <label>Outside diameter, max (mm)<input id="odMax" inputmode="decimal"></label>
+      <label>Inside diameter, min (mm)<input id="idMin" inputmode="decimal"></label>
+      <label>Free length, max (mm)<input id="lMax" inputmode="decimal"></label>
+      <label>Critical length / D<input id="B" inputmode="decimal"></label>
+      <p class="note" style="grid-column:1/-1;margin:0">Critical length / D is 5.26 for steel between parallel flat plates.</p>
+    </fieldset>
+    <button type="button" id="reset">Reset to the example</button>
+  </form>
+</aside>
+
+<main id="rest">
+  <section>
+    <h2>Trial designs</h2>
+    <p>Pick a row to draw it and see its working. Underlined values break a limit.</p>
+    <div class="row" style="margin-bottom:12px"><label>Show<select id="view"><option value="1">All trials</option><option value="2">Accepted only</option><option value="3">Best only</option></select></label><button type="button" id="copy" style="align-self:end">Copy table for Excel</button><span id="copied" role="status" class="note"></span></div>
+    <div id="trials" class="scroll"></div>
+    <p id="count" class="note" style="margin-top:10px"></p>
+  </section>
+  <div class="two">
+    <section>
+      <h2 id="chkT">Checks</h2>
+      <div class="scroll"><table><thead><tr><th>Check</th><th>Value</th><th>Allowed</th><th>Result</th></tr></thead><tbody id="checks"></tbody></table></div>
+    </section>
+    <section>
+      <h2>Figure of merit by wire size</h2>
+      <p>Higher is better: the figure is minus relative cost times wire volume.</p>
+      <div class="row key" id="key"></div>
+      <svg id="chart" role="group" aria-label="Figure of merit against wire diameter"></svg>
+      <div id="tip" class="note" aria-live="polite"></div>
+    </section>
+  </div>
+  <section>
+    <h2>Round it and recheck</h2>
+    <p>Real springs use round numbers. Change the mean diameter and coil count for the selected wire. The free length is reset so the spring still goes solid at F<sub>s</sub>.</p>
+    <div class="row" style="align-items:end;margin-bottom:14px"><label>Mean diameter D (mm)<input id="rD" inputmode="decimal"></label><label>Active coils Na<input id="rN" inputmode="decimal"></label></div>
+    <p id="rOut" aria-live="polite" style="font-size:18px"></p>
+    <div class="scroll"><table><thead><tr><th>Check</th><th>Value</th><th>Allowed</th><th>Result</th></tr></thead><tbody id="rChecks"></tbody></table></div>
+  </section>
+  <section>
+    <h2 id="stT">Working</h2>
+    <p>Units are N, mm and MPa throughout.</p>
+    <ol id="steps"></ol>
+  </section>
+  <p class="note">Static screening only: no fatigue, set removal or surge check. A rejection applies to that trial geometry alone.</p>
+</main>
+</div>
+
+<script id="engine">
+// Same equations and pass/fail rules as Springdesigner.m. Units: N, mm, MPa.
+const INACTIVE = [0, 1, 2, 2], EXTRA_SOLID = [1, 0, 1, 0];
+
+function checksFor(r, p) {
+  const c = (key, name, value, lo, hi, bad) => ({ key, name, value, lo, hi, bad });
+  return [
+    c('C', 'Spring index C', r.C, p.cLo, p.cHi, r.C < p.cLo || r.C > p.cHi),
+    c('Na', 'Active coils Na', r.Na, p.nLo, p.nHi, r.Na < p.nLo || r.Na > p.nHi),
+    c('OD', 'Outside diameter (mm)', r.OD, null, p.odMax, r.OD > p.odMax),
+    c('ID', 'Inside diameter (mm)', r.ID, p.idMin, null, r.ID < p.idMin),
+    c('free length', 'Free length (mm)', r.L0, null, p.lMax, r.L0 > p.lMax),
+    c('buckling', 'Buckling: free length (mm)', r.L0, null, r.Lcr, r.L0 >= r.Lcr),
+    c('safety', 'Safety factor at solid', r.nSolid, p.ns, null, r.nSolid < p.ns - 1e-10)
+  ];
+}
+
+// Everything that follows from wire size, mean diameter and active coils.
+function geometry(r, p, k) {
+  const { d, D, Na } = r;
+  r.C = D / d; r.OD = D + d; r.ID = D - d;
+  r.Nt = Na + INACTIVE[p.ends - 1];
+  r.Ls = d * (r.Nt + EXTRA_SOLID[p.ends - 1]);
+  r.L0 = r.Ls + p.Fs / k;
+  r.Lcr = p.B * D;
+  r.KB = (4 * r.C + 2) / (4 * r.C - 3);
+  r.nSolid = r.Ssy / (r.KB * 8 * p.Fs * D / (Math.PI * d ** 3));
+  r.FOM = -r.cost * (Math.PI ** 2 / 4) * d ** 2 * D * r.Nt;
+  r.checks = checksFor(r, p);
+  r.valid = Number.isFinite(r.C);
+  r.accept = r.valid && !r.checks.some(c => c.bad);
+  return r;
+}
+
+function design(p) {
+  const rows = [];
+  for (const m of p.mats) p.d.forEach((d, i) => {
+    const G = m.G === 'auto' ? 81000 + 700 * (d <= 1.6) : m.G[m.G.length === 1 ? 0 : i];
+    const Sut = m.A / d ** m.m, Ssy = m.ratio * Sut;
+    const alpha = Ssy / p.ns, beta = 8 * p.Fs / (Math.PI * d ** 2);
+    const q = (2 * alpha - beta) / (4 * beta), rad = q ** 2 - 3 * alpha / (4 * beta);
+    let C = rad < 0 ? NaN : q + Math.sqrt(rad);
+    if (C <= 1) C = NaN;
+    const D = C * d, Na = G * d ** 4 / (8 * p.k * D ** 3);
+    const r = geometry({ mat: m.name, m, cost: m.cost, d, G, Sut, Ssy, alpha, beta, q, rad, D, Na }, p, p.k);
+    r.verdict = r.accept ? 'Accept' : !r.valid ? 'Reject: no valid C' : 'Reject: ' + r.checks.filter(c => c.bad).map(c => c.key).join(', ');
+    rows.push(r);
+  });
+  const top = Math.max(...rows.filter(r => r.accept).map(r => r.FOM));
+  rows.forEach((r, i) => { r.i = i; r.best = r.accept && r.FOM === top; if (r.best) r.verdict = 'Accept: best'; });
+  return rows;
+}
+
+function parseList(text) {
+  const v = text.trim().split(/[,;\s]+/).map(s => s === '' ? NaN : Number(s));
+  return v.every(Number.isFinite) ? v : null;
+}
+function parseDiameters(text) {
+  if (!text.includes(':')) return parseList(text);
+  const r = parseList(text.replace(/:/g, ' '));
+  if (!r || r.length !== 3 || r[1] <= 0 || r[2] < r[0]) return null;
+  const n = Math.floor((r[2] - r[0]) / r[1] + 1e-9) + 1;
+  if (n > 200) return [];
+  return Array.from({ length: n }, (_, i) => +(r[0] + i * r[1]).toPrecision(12));
+}
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const f = (x, n = 5) => x === Infinity ? 'no limit' : Number.isFinite(x) ? String(+x.toPrecision(n)).replace('-', '−') : '–';
+const MATS = [['1', 'Music wire', 2211, .145, .45, 2.6, 'auto'], ['2', 'Hard-drawn', 1783, .19, .45, 1, 79.3], ['3', 'Custom', '', '', '', '', '']];
+$('mats').innerHTML = MATS.map(([n, name]) => `<fieldset id="mat${n}"><legend>${name} properties</legend>
+ ${n === '3' ? '<label class="w">Name<input id="m3name"></label>' : ''}
+ <label>A (MPa, d in mm)<input id="m${n}A" inputmode="decimal"></label><label>Exponent m<input id="m${n}m" inputmode="decimal"></label>
+ <label>Ssy / Sut<input id="m${n}r" inputmode="decimal"></label><label>Relative cost<input id="m${n}c" inputmode="decimal"></label>
+ <label class="w">G (GPa): one value${n === '1' ? ', auto (81.7 up to 1.6 mm, then 81),' : ''} or one per diameter<input id="m${n}G"></label></fieldset>`).join('');
+
+const DEF = { F: 90, given: 'y', y: 20, ns: 1.2, xi: .15, d: '1.4:0.2:2.2', ends: 4, mode: 2, cLo: 4, cHi: 12, nLo: 3, nHi: 15, odMax: 25, idMin: 0, lMax: '', B: 5.26, view: 1, load: 869.6, m3name: 'Custom' };
+for (const [n, , A, m, r, c, G] of MATS) Object.assign(DEF, { [`m${n}A`]: A, [`m${n}m`]: m, [`m${n}r`]: r, [`m${n}c`]: c, [`m${n}G`]: G });
+const FIELDS = Object.keys(DEF), KEY = 'spring-designer-v1';
+let rows = [], P = null, sel = null, roundKey = '';
+
+const state = () => ({ v: Object.fromEntries([...FIELDS, 'rD', 'rN'].map(i => [i, $(i).value])), sel, roundKey });
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} }
+
+function readInputs() {
+  const errs = [], fail = (id, msg) => { errs.push([id, msg]); return NaN; };
+  const num = (id, name, test, rule, blank) => {
+    const t = $(id).value.trim();
+    if (t === '' && blank !== undefined) return blank;
+    if (blank === Infinity && /^inf$/i.test(t)) return Infinity;
+    const x = t === '' ? NaN : Number(t);
+    return Number.isFinite(x) && test(x) ? x : fail(id, `${name} must be ${rule}.`);
+  };
+  const pos = x => x > 0, nn = x => x >= 0;
+  const p = { F: num('F', 'Maximum force', pos, 'a positive number') };
+  const given = $('given').value, y = num('y', given === 'k' ? 'Spring rate' : 'Deflection', pos, 'a positive number');
+  p.k = given === 'k' ? y : p.F / y; p.y = given === 'k' ? p.F / y : y;
+  p.ns = num('ns', 'Safety factor', x => x >= 1, '1 or more');
+  p.xi = num('xi', 'Clash allowance', nn, '0 or more');
+  p.Fs = p.F * (1 + p.xi);
+  const d = parseDiameters($('d').value);
+  p.d = d || [];
+  if (!d || d.some(x => x <= 0)) fail('d', 'Wire diameters must be positive: a list such as 1.4 1.6 2, or a range such as 1.4:0.2:2.2.');
+  else if (!d.length || d.length > 200) fail('d', 'Use at most 200 wire diameters.');
+  p.ends = +$('ends').value;
+  p.cLo = num('cLo', 'Minimum C', x => x > 1, 'greater than 1', 1 + 1e-12); p.cHi = num('cHi', 'Maximum C', x => x >= p.cLo, 'at least the minimum', Infinity);
+  p.nLo = num('nLo', 'Minimum Na', pos, 'a positive number', 1e-12); p.nHi = num('nHi', 'Maximum Na', x => x >= p.nLo, 'at least the minimum', Infinity);
+  p.idMin = num('idMin', 'Minimum inside diameter', nn, '0 or more', 0);
+  p.odMax = num('odMax', 'Maximum outside diameter', x => x > p.idMin, 'more than the minimum inside diameter', Infinity);
+  p.lMax = num('lMax', 'Maximum free length', pos, 'a positive number', Infinity);
+  p.B = num('B', 'Critical length / D', pos, 'a positive number', Infinity);
+  const mode = $('mode').value;
+  p.mats = (mode === '4' ? ['1', '2'] : [mode]).map(n => {
+    const name = n === '3' ? $('m3name').value.trim() || fail('m3name', 'Give the material a name.') : MATS[n - 1][1], g = $(`m${n}G`).value.trim();
+    let G = 'auto';
+    if (!(n === '1' && /^auto$/i.test(g))) {
+      G = parseList(g);
+      if (!G || G.some(x => x <= 0) || (G.length !== 1 && G.length !== p.d.length)) fail(`m${n}G`, `${name || 'Material'}: G must be one positive value or one per diameter, in GPa.`);
+      else G = G.map(x => x * 1000);
+    }
+    return { name, series: n === '1' ? 1 : 2, G, A: num(`m${n}A`, 'A', pos, 'a positive number'), m: num(`m${n}m`, 'Exponent m', () => true, 'a number'), ratio: num(`m${n}r`, 'Ssy / Sut', x => x > 0 && x <= 1, 'above 0 and at most 1'), cost: num(`m${n}c`, 'Relative cost', pos, 'a positive number') };
+  });
+  return { p, errs };
+}
+
+function run() {
+  const mode = $('mode').value;
+  for (const n of '123') $('mat' + n).hidden = !(mode === n || (mode === '4' && n !== '3'));
+  $('yLab').textContent = $('given').value === 'k' ? 'Spring rate k (N/mm)' : 'Maximum deflection (mm)';
+  const { p, errs } = readInputs();
+  document.querySelectorAll('aside input').forEach(e => e.setAttribute('aria-invalid', errs.some(x => x[0] === e.id)));
+  $('err').hidden = !errs.length;
+  $('err').textContent = errs.length ? errs[0][1] + (errs.length > 1 ? ` (${errs.length - 1} more to fix)` : '') + ' Results are paused.' : '';
+  $('rest').classList.toggle('stale', !!errs.length); $('hero').classList.toggle('stale', !!errs.length && !!P);
+  if (!errs.length) { P = p; rows = design(p); render(); }
+  save();
+}
+
+const current = () => rows[sel] || rows.find(r => r.best) || rows[0];
+const bounds = c => { const lo = c.lo > 1e-9 && c.lo !== 1 + 1e-12 ? c.lo : null, hi = Number.isFinite(c.hi) && c.hi !== null ? c.hi : null;
+  if (c.key === 'buckling') return hi === null ? 'no limit' : 'below ' + f(hi);
+  return lo !== null && hi !== null ? `${f(lo)} to ${f(hi)}` : lo !== null ? 'at least ' + f(lo) : hi !== null ? 'at most ' + f(hi) : 'no limit'; };
+const checkRows = r => r.checks.map(c => `<tr><td>${c.name}</td><td>${f(c.value)}</td><td>${bounds(c)}</td><td class="${!r.valid || c.bad ? 'bad">✗ Fail' : 'ok">✓ Pass'}</td></tr>`).join('');
+
+const COLS = [['d', 'Wire d'], ['Ssy', 'Ssy (MPa)'], ['C', 'C'], ['D', 'Mean D'], ['OD', 'OD'], ['Na', 'Na'], ['L0', 'Free length'], ['Lcr', 'Critical length'], ['FOM', 'FOM']];
+const FAILS = { C: 'C', Na: 'Na', OD: 'OD', L0: ['free length', 'buckling'] };
+
+function render() {
+  const r = current(), best = rows.filter(x => x.best), acc = rows.filter(x => x.accept), two = P.mats.length > 1;
+  $('best').textContent = best.length ? `Best of ${rows.length} trials: ${f(best[0].d)} mm ${best[0].mat.toLowerCase()} wire, mean diameter ${f(best[0].D)} mm, ${f(best[0].Na)} active coils.` : `None of the ${rows.length} trials passes every limit. Check the reasons in the table.`;
+  const view = $('view').value, shown = view === '2' ? acc : view === '3' ? best : rows;
+  $('trials').innerHTML = shown.length ? `<table><thead><tr>${COLS.map((c, i) => `<th scope="col"${i ? '' : ' class="name"'}>${c[1]}</th>${i ? '' : (two ? '<th class="l">Material</th>' : '') + '<th class="l">Verdict</th>'}`).join('')}</tr></thead><tbody>${shown.map(x => {
+    const bad = new Set(x.checks.filter(c => c.bad).map(c => c.key));
+    return `<tr data-i="${x.i}"${x === r ? ' class="on"' : ''}>${COLS.map(([k], i) => i ? `<td${[].concat(FAILS[k] || []).some(z => bad.has(z)) ? ' class="bad"' : ''}>${f(x[k])}</td>` : `<td class="name"><button type="button" id="pick${x.i}" aria-pressed="${x === r}">${f(x.d)} mm</button></td>${two ? `<td class="l">${esc(x.mat)}</td>` : ''}<td class="l ${x.accept ? 'ok' : 'bad'}" style="text-decoration:none">${esc(x.verdict)}</td>`).join('')}</tr>`; }).join('')}</tbody></table>` : '<p>No trial passes. Show all trials to see why.</p>';
+  let msg = `${acc.length} of ${rows.length} trials accepted. k = ${f(P.k)} N/mm, deflection ${f(P.y)} mm, solid force Fs = ${f(P.Fs)} N. Lengths in mm.`;
+  if ($('mode').value === '4') {
+    const [mu, hd] = P.mats.map(m => Math.max(...acc.filter(x => x.m === m).map(x => x.FOM)));
+    if (Number.isFinite(mu) && Number.isFinite(hd)) { const s = 100 * (1 - hd / mu); msg += ` Best hard-drawn design costs ${f(Math.abs(s), 4)}% ${s >= 0 ? 'less' : 'more'} than the best music wire design.`; }
+  }
+  $('count').textContent = msg;
+  const label = `${f(r.d)} mm ${r.mat.toLowerCase()}`;
+  $('chkT').textContent = `Checks for ${label}`; $('checks').innerHTML = checkRows(r);
+  $('stT').textContent = `Working for ${label}`; steps(r);
+  const key = [r.i, r.d, r.D, r.Na].join('|');
+  if (key !== roundKey) { roundKey = key; $('rD').value = r.valid ? Math.round(r.D * 2) / 2 : ''; $('rN').value = r.valid ? Math.max(.25, Math.round(r.Na * 4) / 4) : ''; }
+  rounding(); chart(); spring();
+}
+
+function rounding() {
+  if (!P) return;
+  const r = current(), D = Number($('rD').value), Na = Number($('rN').value);
+  if (!(D > r.d && Na > 0 && Number.isFinite(D * Na))) { $('rOut').textContent = 'Enter a mean diameter larger than the wire and a positive coil count.'; $('rChecks').innerHTML = ''; return; }
+  const k = r.G * r.d ** 4 / (8 * D ** 3 * Na), g = geometry({ ...r, D, Na }, P, k), e = 100 * (k / P.k - 1);
+  $('rOut').innerHTML = `Rate is now <b>${f(k, 4)} N/mm</b>, ${Math.abs(e) < .005 ? 'on target' : `${f(Math.abs(e), 3)}% ${e > 0 ? 'above' : 'below'} the ${f(P.k)} N/mm target`}. Deflection at ${f(P.F)} N is ${f(P.F / k, 4)} mm. <b class="${g.accept ? 'ok">✓ Passes every limit' : 'bad">✗ Breaks a limit'}.</b>`;
+  $('rChecks').innerHTML = checkRows(g);
+}
+
+function steps(r) {
+  const s = (t, ...e) => `<li><strong>${t}</strong>${e.map(x => `<code>${x}</code>`).join('')}</li>`, m = r.m, b = x => `<b>${f(x)}</b>`;
+  const out = [
+    s('Rate and solid force', `k = F<sub>max</sub> / y<sub>max</sub> = ${f(P.F)} / ${f(P.y)} = ${b(P.k)} N/mm`, `F<sub>s</sub> = (1 + ξ) F<sub>max</sub> = ${f(1 + P.xi)} × ${f(P.F)} = ${b(P.Fs)} N`),
+    s('Wire strength', `S<sub>ut</sub> = A / d<sup>m</sup> = ${f(m.A)} / ${f(r.d)}<sup>${f(m.m)}</sup> = ${b(r.Sut)} MPa`, `S<sub>sy</sub> = ${f(m.ratio)} S<sub>ut</sub> = ${b(r.Ssy)} MPa`),
+    s('Stress terms', `α = S<sub>sy</sub> / n<sub>s</sub> = ${f(r.Ssy)} / ${f(P.ns)} = ${b(r.alpha)} MPa`, `β = 8 F<sub>s</sub> / (π d²) = 8 × ${f(P.Fs)} / (π × ${f(r.d)}²) = ${b(r.beta)} MPa`),
+    s('Spring index', `q = (2α − β) / (4β) = ${b(r.q)}`, `C = q + √(q² − 3α / (4β)) = ${f(r.q)} + √(${f(r.rad)}) = ${r.valid ? b(r.C) : '<b>no valid value</b>'}`)];
+  if (r.valid) {
+    const ie = INACTIVE[P.ends - 1], ex = EXTRA_SOLID[P.ends - 1];
+    out.push(
+      s('Coil size', `D = C d = ${f(r.C)} × ${f(r.d)} = ${b(r.D)} mm`, `OD = D + d = ${b(r.OD)} mm, ID = D − d = ${b(r.ID)} mm`),
+      s('Active coils', `N<sub>a</sub> = G d⁴ / (8 k D³) = ${f(r.G)} × ${f(r.d)}⁴ / (8 × ${f(P.k)} × ${f(r.D)}³) = ${b(r.Na)}`),
+      s('Solid and free length', `N<sub>t</sub> = N<sub>a</sub> + ${ie} = ${b(r.Nt)}`, `L<sub>s</sub> = d ${ex ? '(N<sub>t</sub> + 1)' : 'N<sub>t</sub>'} = ${b(r.Ls)} mm`, `L<sub>0</sub> = L<sub>s</sub> + F<sub>s</sub> / k = ${f(r.Ls)} + ${f(P.Fs / P.k)} = ${b(r.L0)} mm`),
+      s('Buckling limit', P.B === Infinity ? 'No critical length limit set' : `L<sub>cr</sub> = ${f(P.B)} D = ${b(r.Lcr)} mm. Stable if L<sub>0</sub> is below this.`),
+      s('Safety check', `K<sub>B</sub> = (4C + 2) / (4C − 3) = ${b(r.KB)}`, `n<sub>s</sub> = S<sub>sy</sub> / (K<sub>B</sub> 8 F<sub>s</sub> D / (π d³)) = ${b(r.nSolid)}`),
+      s('Figure of merit', `FOM = −(relative cost) (π² / 4) d² D N<sub>t</sub> = −${f(r.cost)} × ${f(Math.PI ** 2 / 4)} × ${f(r.d)}² × ${f(r.D)} × ${f(r.Nt)} = ${b(r.FOM)}`));
+  }
+  $('steps').innerHTML = out.join('');
+}
+
+// Side view of the helix, to scale. Ground ends are cut flat at the plates.
+function spring() {
+  if (!P) return;
+  const el = $('spring'), W = el.clientWidth, H = el.clientHeight, r = current(), t = $('load').value / 1000;
+  if (!W) return;
+  el.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  if (!r.valid) { el.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No valid spring index for this wire, so there is nothing to draw.</text>`; $('read').innerHTML = ''; return; }
+  const load = t * P.Fs, L = r.L0 - load / P.k, n = r.Ssy / (r.KB * 8 * load * r.D / (Math.PI * r.d ** 3));
+  const s = Math.min((W - 90) / r.L0, (H - 76) / r.OD), x0 = 22 + Math.max(0, (W - 90 - r.L0 * s) / 2), cy = (H - 44) / 2, X = x => x0 + x * s;
+  const ground = P.ends % 2 === 0, a = ground ? 0 : r.d / 2, travel = L - 2 * a, closed = P.ends > 2, pitch = closed ? (travel - 2 * r.d) / r.Na : travel / r.Nt;
+  const ax = u => a + (!closed ? u * pitch : u < 1 ? u * r.d : u > r.Nt - 1 ? travel - (r.Nt - u) * r.d : r.d + (u - 1) * pitch);
+  const half = Math.max(r.OD * s / 2, 12) + 8, xe = X(L);
+  let coil = '';
+  if (r.Nt <= 300) {
+    const path = { 0: '', 1: '' };
+    for (let h = 0; h < r.Nt * 2; h++) for (let j = 0; j <= 10; j++) { const u = Math.min((h + j / 10) / 2, r.Nt); path[h % 2] += `${j ? 'L' : 'M'}${X(ax(u)).toFixed(1)} ${(cy - r.D / 2 * s * Math.cos(2 * Math.PI * u)).toFixed(1)}`; }
+    const w = Math.max(r.d * s, 1), st = (q, c, z) => `<path d="${q}" stroke="${c}" stroke-width="${(w * z).toFixed(2)}"/>`;
+    coil = `<g fill="none" stroke-linejoin="round" ${ground ? 'clip-path="url(#cut)"' : 'stroke-linecap="round"'}>${st(path[1], '#051d24', 1)}${st(path[1], '#5d7f88', .8)}${st(path[0], '#0a2a33', 1)}${st(path[0], '#b9cdd2', .82)}${st(path[0], '#f4fafb', .28)}</g>`;
+  } else coil = `<text x="${W / 2}" y="${cy}" text-anchor="middle">Too many coils to draw</text>`;
+  const yd = cy + half + 18, arrow = load > 0 ? `<path d="M${xe + 40} ${cy}H${xe + 14}m9 -7l-9 7l9 7" stroke="var(--hot)" stroke-width="4" fill="none"/>` : '';
+  el.innerHTML = `<defs><clipPath id="cut"><rect x="${X(0)}" y="0" width="${Math.max(0, L * s)}" height="${H}"/></clipPath></defs>
+   <path d="M${X(r.L0)} ${cy - half}V${cy + half}" stroke="#ffffff88" stroke-dasharray="4 4"/>${coil}
+   <rect x="${X(0) - 8}" y="${cy - half}" width="8" height="${2 * half}" fill="#dfe9eb"/><rect x="${xe}" y="${cy - half}" width="8" height="${2 * half}" fill="var(--hot)"/>${arrow}
+   <path d="M${X(0)} ${yd - 5}v10M${X(0)} ${yd}H${xe}M${xe} ${yd - 5}v10" stroke="#fff" fill="none"/>
+   <text x="${Math.min(Math.max((X(0) + xe) / 2, 130), W - 130)}" y="${yd + 20}" text-anchor="middle">Length ${f(L, 4)} mm (free ${f(r.L0, 4)} mm)</text>`;
+  const cell = (v, u) => `<div><b>${v}</b>${u}</div>`;
+  $('read').innerHTML = cell(f(load, 4) + ' N', load > P.F * 1.0005 ? 'force, above the working maximum' : 'force') + cell(f(load / P.k, 4) + ' mm', 'deflection') + cell(f(r.Ssy / n, 4) + ' MPa', 'shear stress in the wire') + cell(load ? f(n, 3) : '–', 'safety factor against yield');
+}
+
+function chart() {
+  if (!P) return;
+  const el = $('chart'), W = el.clientWidth, H = el.clientHeight, v = rows.filter(r => r.valid);
+  if (!W) return;
+  el.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const color = m => `var(--s${m.series})`;
+  $('key').innerHTML = (P.mats.length > 1 ? P.mats.map(m => `<span><i style="background:${color(m)}"></i>${esc(m.name)}</span>`).join('') : '') + '<span><i style="background:var(--soft)"></i>Accepted</span><span><i style="border:2px solid var(--soft)"></i>Rejected</span>';
+  if (!v.length) { el.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No valid trials to plot</text>`; $('tip').textContent = ''; return; }
+  const ext = a => { let lo = Math.min(...a), hi = Math.max(...a); const g = (hi - lo || Math.abs(hi) || 1) * .1; return [lo - g, hi + g]; };
+  const [xa, xb] = ext(v.map(r => r.d)), [ya, yb] = ext(v.map(r => r.FOM)), l = 66, X = x => l + (x - xa) / (xb - xa) * (W - l - 14), Y = y => H - 46 - (y - ya) / (yb - ya) * (H - 60);
+  const raw = (yb - ya) / 4, e = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].find(q => q * e >= raw) * e;
+  let g = '';
+  for (let y = Math.ceil(ya / step) * step; y <= yb; y += step) g += `<path d="M${l} ${Y(y)}H${W - 14}" stroke="var(--line)"/><text x="${l - 8}" y="${Y(y) + 5}" text-anchor="end">${f(y, 4)}</text>`;
+  let last = -99;
+  for (const d of [...new Set(v.map(r => r.d))].sort((a, b) => a - b)) if (X(d) - last > 42) { last = X(d); g += `<text x="${last}" y="${H - 26}" text-anchor="middle">${f(d, 4)}</text>`; }
+  g += `<text x="${(l + W) / 2}" y="${H - 5}" text-anchor="middle">Wire diameter (mm)</text>`;
+  const cur = current();
+  for (const m of P.mats) {
+    const q = v.filter(r => r.m === m).sort((a, b) => a.d - b.d);
+    g += `<path d="${q.map((r, i) => (i ? 'L' : 'M') + X(r.d) + ' ' + Y(r.FOM)).join('')}" fill="none" stroke="${color(m)}" stroke-width="2"/>`;
+    g += q.map(r => `<g class="pt" data-i="${r.i}"><circle cx="${X(r.d)}" cy="${Y(r.FOM)}" r="18" fill="transparent"/>${r === cur ? `<circle cx="${X(r.d)}" cy="${Y(r.FOM)}" r="11" fill="none" stroke="var(--ink)" stroke-width="2"/>` : ''}<circle cx="${X(r.d)}" cy="${Y(r.FOM)}" r="6" fill="${r.accept ? color(m) : 'var(--bg)'}" stroke="${color(m)}" stroke-width="2"/></g>`).join('');
+  }
+  el.innerHTML = g; tip(cur);
+}
+const tip = r => { $('tip').textContent = `${f(r.d)} mm ${r.mat.toLowerCase()}: FOM ${f(r.FOM)}. ${r.verdict}.`; };
+
+function pick(i) { sel = i; render(); save(); }
+$('trials').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) { const i = +tr.dataset.i; pick(i); $('pick' + i)?.focus({ preventScroll: true }); } });
+$('chart').addEventListener('click', e => { const g = e.target.closest('.pt'); if (g) pick(+g.dataset.i); });
+$('chart').addEventListener('pointerover', e => { const g = e.target.closest('.pt'); if (g) tip(rows[g.dataset.i]); });
+$('chart').addEventListener('pointerleave', () => { if (P) tip(current()); });
+$('form').addEventListener('submit', e => e.preventDefault());
+$('form').addEventListener('input', () => { sel = null; run(); });
+$('given').addEventListener('change', () => { if (P) { $('y').value = +($('given').value === 'k' ? P.k : P.y).toPrecision(6); run(); } });
+$('view').addEventListener('input', () => { if (P) render(); save(); });
+for (const i of ['rD', 'rN']) $(i).addEventListener('input', () => { rounding(); save(); });
+$('load').addEventListener('input', () => { spring(); save(); });
+document.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => { $('load').value = b.dataset.load === 'free' ? 0 : b.dataset.load === 'solid' || !P ? 1000 : 1000 / (1 + P.xi); spring(); save(); }));
+$('reset').addEventListener('click', () => { for (const i of FIELDS) $(i).value = DEF[i]; sel = null; roundKey = ''; run(); });
+$('copy').addEventListener('click', async () => {
+  const H = ['Material', 'd', 'Ssy', 'C', 'D', 'OD', 'ID', 'Na', 'Nt', 'Ls', 'L0', 'Lcr', 'nSolid', 'FOM', 'Verdict'], g = x => typeof x === 'number' ? (Number.isFinite(x) ? +x.toPrecision(8) : '') : x;
+  const text = [H.join('\t'), ...rows.map(r => [r.mat, r.d, r.Ssy, r.C, r.D, r.OD, r.ID, r.Na, r.Nt, r.Ls, r.L0, r.Lcr, r.nSolid, r.FOM, r.verdict].map(g).join('\t'))].join('\n');
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = `Copied all ${rows.length} trials.`; } catch { $('copied').textContent = 'The browser blocked copying. Select the table and copy it by hand.'; }
+});
+
+function start(d) {
+  if (!d || !d.v) { try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} }
+  const v = d?.v || {};
+  for (const i of FIELDS) { $(i).value = v[i] ?? DEF[i]; if ($(i).tagName === 'SELECT' && $(i).selectedIndex < 0) $(i).value = DEF[i]; }
+  if (Number.isInteger(d?.sel)) sel = d.sel;
+  if (d?.roundKey) { roundKey = d.roundKey; $('rD').value = v.rD ?? ''; $('rN').value = v.rN ?? ''; }
+  run();
+  const ro = new ResizeObserver(() => { spring(); chart(); }); ro.observe($('spring')); ro.observe($('chart'));
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(state);
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+<script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
