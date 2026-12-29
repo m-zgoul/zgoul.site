@@ -78,7 +78,15 @@ window.COURSES = {
     summary: "Additive manufacturing processes, geometric modelling for AM, mesh and file preparation, and design for additive manufacturing.",
     resources: [
       { title: "NURBS Curve Lab", url: "https://ojnpznl2oyrlsp510j1btzaw6f9gvmdo.pastehtml.dev/", type: "Interactive lab", topic: "Geometric modelling",
-        desc: "Drag control points, set weights and knot vectors, and view basis functions, curvature comb and STL-style faceting." }
+        desc: "Drag control points, set weights and knot vectors, and view basis functions, curvature comb and STL-style faceting." },
+      { title: "Shape the Load Path: Topology Optimization", url: "/courses/rapid-prototyping/shape-the-load-path.html", type: "Interactive lab", topic: "Generative design",
+        desc: "Set loads, supports and a material budget, watch the stiffest shape form live, then compare saved designs on a mass against flexibility chart. Includes three class activities." },
+      { title: "From CAD Model to 3D Printer", url: "/courses/rapid-prototyping/cad-to-3d-printer.html", type: "Interactive infographic", topic: "From CAD to print",
+        desc: "One flanged bushing followed from design and mesh export through orientation, slicing and G-code, with a working mini slicer and a pre-print checklist." },
+      { title: "3D Printer Firmware: Main Ideas", url: "/courses/rapid-prototyping/printer-firmware.html", type: "Interactive lecture", topic: "Printer firmware",
+        desc: "How firmware turns a G-code line into motor pulses, Marlin, Klipper and RepRapFirmware compared, and what happens when a thermistor slips out." },
+      { title: "Why Prints Fail: the Test Boat Atlas", url: "/courses/rapid-prototyping/print-failures.html", type: "Interactive lab", topic: "Print quality",
+        desc: "Change material and printer settings and watch nineteen defects appear on the 3DBenchy boat, each with its cause, its fix and a source." }
     ]
   }
 };
