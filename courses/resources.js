@@ -36,7 +36,9 @@ window.COURSES = {
       { title: "Bolt Threads and Frusta: A Solved Bolted Joint", url: "/courses/machine-design-1/bolt-threads-and-frusta.html", type: "Worked example", topic: "Screws & fasteners",
         desc: "M16 class 8.8 joint solved step by step: bolt and member stiffness, joint constant, preload, safety factors, tightening torque and thread stresses, with a six-question quiz." },
       { title: "Wahl and Bergsträsser Factors in Helical Compression Springs", url: "/courses/machine-design-1/wahl-bergstrasser-factors.html", type: "Interactive lecture", topic: "Springs Design",
-        desc: "Compressing 3D spring with a live spring index, shear-stress build-up on the wire section, KW and KB compared, a static and fatigue design check, and practice questions." }
+        desc: "Compressing 3D spring with a live spring index, shear-stress build-up on the wire section, KW and KB compared, a static and fatigue design check, and practice questions." },
+      { title: "Compression Spring Designer", url: "/courses/machine-design-1/compression-spring-designer.html", type: "Design calculator", topic: "Springs Design",
+        desc: "Design a static helical compression spring: compare trial wire sizes, see why each is accepted or rejected, squeeze the spring to scale and follow the worked equations." }
     ]
   },
 
