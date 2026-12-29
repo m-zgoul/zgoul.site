@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shape the load path</title>
+<meta name="claude:search" content="Interactive topology optimization simulator for an introductory generative design lecture. Students pick a part, set loads, supports, keep and keep-clear zones and a material budget, watch the shape form live, then save designs and compare mass with flexibility on a trade-off chart. Navy and gold, one large drawing with controls beside it.">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:wght@700&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a33);--ink:light-dark(#14233c,#e9eff9);--soft:light-dark(#e8eef6,#15294a);--mute:light-dark(#4f5b6e,#a9b7cc);--navy:light-dark(#0b2e59,#9dc1f2);--gold:#c9a227;--red:light-dark(#b3261e,#ff8a7a);--field:light-dark(#f7f9fc,#0f2242);--on:light-dark(#ffffff,#0a1a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Carlito,Calibri,sans-serif;overflow-x:clip}
+h1,h2{font-family:Caladea,Cambria,serif;line-height:1.08;margin:0;color:var(--navy);text-wrap:balance}h1{font-size:34px}h2{font-size:24px}
+main{max-width:1240px;margin:auto;padding:20px 16px 48px}p{margin:0;max-width:68ch}
+button,select{font:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);padding:6px 14px;cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--navy);color:var(--on);font-weight:700}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>.top{display:grid;gap:6px;margin-bottom:14px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#task{background:var(--soft);border-radius:10px;padding:12px 16px;max-width:none;margin-top:4px}</style>
+<div class="top"><h1>Shape the load path</h1><p>Say where the part is held, where it is loaded and how much material you allow. The optimizer finds the stiffest shape.</p>
+<div class="acts" id="acts" role="group" aria-label="Class activities"></div><p id="task" aria-live="polite"></p></div>
+<style>.lab{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px}@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+#cv{width:100%;aspect-ratio:2/1.12;display:block;background:var(--field);border-radius:12px;touch-action:none;cursor:crosshair}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.nums div{font-size:15px;color:var(--mute);line-height:1.25}.nums b{display:block;font:700 30px/1.1 Caladea,Cambria,serif;color:var(--navy);font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:16px;align-content:start}.ctl label{display:grid;gap:4px;font-weight:700}.ctl input[type=range]{width:100%;height:32px;accent-color:var(--gold)}.ctl .chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--navy);flex:none}.ctl small{font-weight:400;font-size:14px;color:var(--mute)}fieldset{border:0;padding:0;margin:0;display:grid;gap:2px}</style>
+<section class="lab"><div>
+<canvas id="cv" role="img" aria-label="Drawing of the part as it is optimized"></canvas>
+<div class="row"><button id="run" class="go">Pause</button><button id="again">Start again</button><span id="tools" class="row" style="margin:0" role="group" aria-label="Drawing tool"></span></div>
+<div class="nums" aria-live="off"><div><b id="n1">–</b>flexibility under load 1, against a solid block</div><div><b id="n2">–</b>flexibility under load 2, against a solid block</div><div><b id="n3">–</b>of the block is material, after <span id="it">0</span> steps</div></div>
+</div><div class="ctl">
+<label for="prob">Part<select id="prob"><option value="arm">Wall arm</option><option value="bridge">Bridge with a deck</option><option value="hook">Hook around an obstacle</option><option value="link">Link: pull and side load</option></select></label>
+<label for="vol"><span>Material budget: <output id="volo">40%</output></span><input type="range" id="vol" min="15" max="80" step="5" value="40"></label>
+<label for="mem"><span>Smallest member: <output id="memo">fine</output></span><input type="range" id="mem" min="1.4" max="4" step="0.2" value="1.6"><small>A stand-in for what your process can make</small></label>
+<fieldset><label class="chk" for="on1"><input type="checkbox" id="on1" checked>Design for load 1</label><label for="a1"><span>Direction of load 1: <output id="a1o"></output></span><input type="range" id="a1" min="0" max="345" step="15" value="90"></label></fieldset>
+<fieldset><label class="chk" for="on2"><input type="checkbox" id="on2">Design for load 2</label><label for="a2"><span>Direction of load 2: <output id="a2o"></output></span><input type="range" id="a2" min="0" max="345" step="15" value="0"></label></fieldset>
+</div></section>
+<style>.cmp{margin-top:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}@media(max-width:820px){.cmp{grid-template-columns:minmax(0,1fr)}}#plot{width:100%;height:300px;display:block}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}.cards figure{margin:0;font-size:15px}.cards canvas{width:100%;border-radius:6px;background:var(--field);display:block}.how{margin-top:32px;color:var(--mute);font-size:15px}</style>
+<section class="cmp"><div><h2>Compare your designs</h2><p style="margin-top:6px">Save a few designs of the same part with different budgets. Those on the gold line are the Pareto front: nothing else saved is both lighter and stiffer.</p><div class="row"><button id="save" class="go">Save this design</button><button id="wipe">Clear saved</button></div><div class="cards" id="cards"></div></div>
+<svg id="plot" role="img" aria-label="Chart of material used against flexibility for saved designs"></svg></section>
+<p class="how">How it works: a two-dimensional SIMP topology optimization on a 60 × 30 grid, with stiffness as the only goal. It does not check stress, buckling or cost, and values are relative. A real part needs a full 3D study and an independent simulation.</p>
+</main>
+<script>// 2D topology optimization (SIMP, plane stress, 4-node squares, optimality-criteria update).
+// Units are relative: E = 1, element size = 1, load = 1.
+function makeTopOpt(nx, ny) {
+  const NU = 0.3, P = 3, EMIN = 1e-6, rows = ny + 1, nn = (nx + 1) * rows, nd = 2 * nn, bw = 2 * rows + 4, ne = nx * ny;
+  const node = (i, j) => i * rows + j, el = (i, j) => i * ny + j;
+  const k = [1/2-NU/6, 1/8+NU/8, -1/4-NU/12, -1/8+3*NU/8, -1/4+NU/12, -1/8-NU/8, NU/6, 1/8-3*NU/8];
+  const M = [[0,1,2,3,4,5,6,7],[1,0,7,6,5,4,3,2],[2,7,0,5,6,3,4,1],[3,6,5,0,7,2,1,4],[4,5,6,7,0,1,2,3],[5,4,3,2,1,0,7,6],[6,3,4,1,2,7,0,5],[7,2,1,4,3,6,5,0]];
+  const KE = M.map(r => r.map(c => k[c] / (1 - NU * NU)));
+  const K = new Float64Array(nd * bw), dof = new Int32Array(8);
+  const dofs = (i, j) => { const a = node(i, j), b = node(i + 1, j); dof.set([2*a+2, 2*a+3, 2*b+2, 2*b+3, 2*b, 2*b+1, 2*a, 2*a+1]); };
+  // Returns element strain energies (unit stiffness), summed over load cases, and compliance per case.
+  function analyse(x, fixed, cases) {
+    K.fill(0);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      dofs(i, j); const s = EMIN + Math.pow(x[el(i, j)], P) * (1 - EMIN);
+      for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) if (dof[a] >= dof[b]) K[dof[a] * bw + dof[a] - dof[b]] += s * KE[a][b];
+    }
+    for (const d of fixed) { for (let m = 0; m < bw; m++) { K[d * bw + m] = 0; if (d + m < nd) K[(d + m) * bw + m] = 0; } K[d * bw] = 1; }
+    for (let r = 0; r < nd; r++) {
+      const lo = Math.max(0, r - bw + 1), R = r * bw + r;
+      for (let c = lo; c <= r; c++) {
+        let s = K[R - c]; const C = c * bw + c;
+        for (let m = Math.max(lo, c - bw + 1); m < c; m++) s -= K[R - m] * K[C - m];
+        K[R - c] = c === r ? Math.sqrt(s) : s / K[c * bw];
+      }
+    }
+    const fix = new Set(fixed), ce = new Float64Array(ne), per = [];
+    for (const f of cases) {
+      const u = new Float64Array(nd);
+      for (const [d, v] of f) if (!fix.has(d)) u[d] += v;
+      const f0 = u.slice();
+      for (let r = 0; r < nd; r++) { let s = u[r]; for (let m = Math.max(0, r - bw + 1); m < r; m++) s -= K[r * bw + r - m] * u[m]; u[r] = s / K[r * bw]; }
+      for (let r = nd - 1; r >= 0; r--) { let s = u[r]; for (let m = r + 1; m < Math.min(nd, r + bw); m++) s -= K[m * bw + m - r] * u[m]; u[r] = s / K[r * bw]; }
+      let c = 0; for (let d = 0; d < nd; d++) c += f0[d] * u[d];
+      per.push(c);
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        dofs(i, j); let q = 0;
+        for (let a = 0; a < 8; a++) { let t = 0; for (let b = 0; b < 8; b++) t += KE[a][b] * u[dof[b]]; q += t * u[dof[a]]; }
+        ce[el(i, j)] += q;
+      }
+    }
+    return { ce, per };
+  }
+  // One optimization step. tag: 0 free, 1 keep (solid), 2 keep clear (void).
+  function step(x, tag, vol, rmin, fixed, cases) {
+    const { ce, per } = analyse(x, fixed, cases), dc = new Float64Array(ne), R = Math.ceil(rmin);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      let s = 0, w = 0;
+      for (let a = Math.max(0, i - R); a <= Math.min(nx - 1, i + R); a++) for (let b = Math.max(0, j - R); b <= Math.min(ny - 1, j + R); b++) {
+        const h = rmin - Math.hypot(a - i, b - j); if (h <= 0) continue; const e = el(a, b);
+        w += h; s += h * x[e] * P * Math.pow(x[e], P - 1) * ce[e];
+      }
+      dc[el(i, j)] = s / w / Math.max(1e-3, x[el(i, j)]);
+    }
+    let lo = 0, hi = 1e12; const xn = new Float64Array(ne), target = vol * ne;
+    for (let it = 0; it < 200 && (hi - lo) / (hi + lo + 1e-30) > 1e-6; it++) {
+      const l = it < 60 ? Math.sqrt(Math.max(lo, 1e-12) * hi) : (lo + hi) / 2; let sum = 0;
+      for (let e = 0; e < ne; e++) {
+        xn[e] = tag[e] === 1 ? 1 : tag[e] === 2 ? 0.001 : Math.max(0.001, x[e] - 0.2, Math.min(1, x[e] + 0.2, x[e] * Math.sqrt(dc[e] / l)));
+        sum += xn[e];
+      }
+      if (sum > target) lo = l; else hi = l;
+    }
+    let ch = 0; for (let e = 0; e < ne; e++) ch = Math.max(ch, Math.abs(xn[e] - x[e]));
+    return { x: xn, per, ce, change: ch };
+  }
+  const start = (tag, vol) => { let nk = 0, nv = 0; for (const t of tag) { if (t === 1) nk++; if (t === 2) nv++; }
+    const v = Math.min(1, Math.max(0.01, (vol * ne - nk) / Math.max(1, ne - nk - nv))); return Float64Array.from(tag, t => t === 1 ? 1 : t === 2 ? 0.001 : v); };
+  return { nx, ny, ne, node, el, analyse, step, start };
+}
+// Problem set-ups. Coordinates are grid nodes; load = [x, y, angle in degrees], 0 = right, 90 = down.
+function makeProblem(T, name) {
+  const { nx, ny, node, el } = T, tag = new Uint8Array(T.ne), fixed = [], left = () => { for (let j = 0; j <= ny; j++) fixed.push(2 * node(0, j), 2 * node(0, j) + 1); };
+  let loads;
+  if (name === 'arm') { left(); loads = [[nx, ny / 2, 90]]; }
+  if (name === 'bridge') { fixed.push(2 * node(0, ny), 2 * node(0, ny) + 1, 2 * node(nx, ny) + 1); for (let i = 0; i < nx; i++) tag[el(i, 0)] = 1; loads = [[nx / 2, 0, 90]]; }
+  if (name === 'hook') { const c = Math.round(nx * 0.4), r = Math.round(ny * 0.55); for (let i = 0; i <= c; i++) fixed.push(2 * node(i, 0), 2 * node(i, 0) + 1);
+    for (let i = c; i < nx; i++) for (let j = 0; j < r; j++) tag[el(i, j)] = 2; loads = [[nx, Math.round((r + ny) / 2), 90]]; }
+  if (name === 'link') { left(); loads = [[nx, ny / 2, 0], [nx, ny / 2, 90]]; }
+  return { tag, fixed, loads };
+}
+function loadVector(T, [x, y, ang]) { const a = ang * Math.PI / 180, out = [], v = [[0, .5], [-1, .25], [1, .25]];
+  for (const [o, w] of v) { let i = x, j = y; if (x === 0 || x === T.nx) j = Math.min(T.ny, Math.max(0, y + o)); else i = Math.min(T.nx, Math.max(0, x + o));
+    const n = T.node(i, j); out.push([2 * n, Math.cos(a) * w], [2 * n + 1, Math.sin(a) * w]); } return out; }
+if (typeof module !== 'undefined') module.exports = { makeTopOpt, makeProblem, loadVector };
+</script>
+<script>{
+const $=i=>document.getElementById(i),T=makeTopOpt(60,30),NX=60,NY=30,cv=$('cv'),g=cv.getContext('2d');
+const L2={arm:[60,15,0],bridge:[15,0,90],hook:[60,23,0]};
+const ACTS=[['Free play',{},'Pick a part and watch. Drag the red arrow tip to move a load, or paint zones to keep or to keep clear.'],
+['Activity 1: budget',{prob:'arm',vol:60},'Sketch the shape you expect at 60% material. Then try 40% and 25%. Which members survive longest, and how does flexibility change?'],
+['Activity 2: missing load',{prob:'link',vol:25,on1:1,on2:0},'This link is designed only for the pull, load 1. Read its flexibility under load 2. Then tick “Design for load 2” and compare the shape and both numbers.'],
+['Activity 3: trade-off',{prob:'hook',vol:30},'Each team takes a different budget from 20% to 60%. Let it settle and save it, then save one with a thick smallest member. Which are on the front? Which would you defend if the limit is 2× a solid block?']];
+const TOOLS=[['load','Move load'],['keep','Paint: keep'],['clear','Paint: keep clear'],['erase','Erase paint']];
+let s={act:0,prob:'arm',vol:40,mem:1.6,on1:1,on2:0,a1:90,a2:0,p1:null,p2:null,paint:null},saved=[],tool='load',pr,x,it=0,run=true,settled=false,ref=[1,1],per=[1,1],timer;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+const colour=(()=>{const c=document.createElement('canvas');c.width=c.height=1;const k=c.getContext('2d',{willReadFrequently:true}),p=document.createElement('i');document.body.append(p);return n=>{p.style.color=`var(${n})`;const v=getComputedStyle(p).color;k.clearRect(0,0,1,1);k.fillStyle=v;k.fillRect(0,0,1,1);return [...k.getImageData(0,0,1,1).data].slice(0,3)}})();
+const rgb=n=>`rgb(${colour(n)})`;
+const loads=()=>[[...s.p1,s.a1],[...s.p2,s.a2]];
+function preset(name){const p=makeProblem(T,name),l=[p.loads[0],p.loads[1]||L2[name]];Object.assign(s,{prob:name,p1:l[0].slice(0,2),a1:l[0][2],p2:l[1].slice(0,2),a2:l[1][2],on1:1,on2:0,paint:null})}
+function build(){pr=makeProblem(T,s.prob);const base=pr.tag.slice();if(s.paint)s.paint.forEach((t,e)=>{if(t)pr.tag[e]=t===3?0:t});
+ const v=loads().map(l=>loadVector(T,l));ref=T.analyse(Float64Array.from(base,t=>t===2?.001:1),pr.fixed,v).per;restart()}
+function restart(){x=T.start(pr.tag,s.vol/100);it=0;settled=false;run=true;$('run').textContent='Pause';show()}
+function tick(){if(run&&!settled){const v=loads().map(l=>loadVector(T,l)),use=v.filter((_,i)=>s['on'+(i+1)]);const r=T.step(x,pr.tag,s.vol/100,s.mem,pr.fixed,use.length?use:[v[0]]);x=r.x;it++;
+ if(it>=90||(it>25&&r.change<.02)){settled=true;$('run').textContent='Settled'}
+ if(it%3===0||settled)per=T.analyse(x,pr.fixed,v).per;show()}requestAnimationFrame(tick)}
+const fmt=v=>v>=9.95?Math.round(v)+'×':v.toFixed(1)+'×',frac=()=>x.reduce((a,b)=>a+b)/T.ne;
+function paintField(ctx,w,h,d){const c=document.createElement('canvas');c.width=NX;c.height=NY;const k=c.getContext('2d'),im=k.createImageData(NX,NY),A=colour('--field'),B=colour('--navy');
+ for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const v=d[T.el(i,j)],o=4*(j*NX+i);for(let q=0;q<3;q++)im.data[o+q]=A[q]+(B[q]-A[q])*v;im.data[o+3]=255}k.putImageData(im,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(c,0,0,w,h)}
+let G;function show(){const W=cv.clientWidth,H=cv.clientHeight,D=devicePixelRatio||1;if(cv.width!==Math.round(W*D)){cv.width=W*D;cv.height=H*D}g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+ const u=Math.min(W/75,H/40),ox=(W-60*u)/2,oy=(H-30*u)/2;G={u,ox,oy};g.save();g.translate(ox,oy);paintField(g,60*u,30*u,x);
+ const red=rgb('--red'),gold='#c9a227',mute=rgb('--mute');g.lineWidth=1;g.strokeStyle=mute;g.strokeRect(0,0,60*u,30*u);
+ for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const t=pr.tag[T.el(i,j)];if(!t)continue;if(t===1){g.fillStyle=gold;g.globalAlpha=.75;g.fillRect(i*u,j*u,u+.5,u+.5);g.globalAlpha=1}else if((i+j)%3===0){g.strokeStyle=red;g.globalAlpha=.55;g.beginPath();g.moveTo(i*u,(j+1)*u);g.lineTo((i+1)*u,j*u);g.stroke();g.globalAlpha=1}}
+ g.fillStyle=mute;const seen=new Set(pr.fixed.map(d=>d>>1));for(const n of seen){const i=Math.floor(n/31),j=n%31;g.fillRect(i*u-(i===0&&s.prob!=='hook'?u:u/2),j*u-(s.prob==='hook'?u:u/2),u,u)}
+ loads().forEach(([a,b,an],n)=>{const r=an*Math.PI/180,X=a*u,Y=b*u,q=4.2*u,cx=Math.cos(r),cy=Math.sin(r),on=s['on'+(n+1)];const bx=X+cx*q,by=Y+cy*q;g.strokeStyle=g.fillStyle=red;g.globalAlpha=on?1:.4;g.lineWidth=3;g.beginPath();g.moveTo(X,Y);g.lineTo(bx,by);g.stroke();g.beginPath();g.moveTo(bx+cx*8,by+cy*8);g.lineTo(bx-cy*7,by+cx*7);g.lineTo(bx+cy*7,by-cx*7);g.fill();g.beginPath();g.arc(X,Y,5,0,7);g.fill();g.font='700 15px Carlito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n+1,bx+cx*18,by+cy*18);g.globalAlpha=1});g.restore();
+ $('n1').textContent=it<3?'–':fmt(per[0]/ref[0]);$('n2').textContent=it<3?'–':fmt(per[1]/ref[1]);$('n3').textContent=Math.round(frac()*100)+'%';$('it').textContent=it}
+function sync(){for(const k of['prob','vol','mem','a1','a2'])$(k).value=s[k];$('on1').checked=!!s.on1;$('on2').checked=!!s.on2;const dir=a=>({0:'right',90:'down',180:'left',270:'up'}[a]||a+'°');
+ $('volo').textContent=s.vol+'%';$('memo').textContent=s.mem<2?'fine':s.mem<3?'medium':'thick';$('a1o').textContent=dir(+s.a1);$('a2o').textContent=dir(+s.a2);
+ [...$('acts').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===s.act));$('task').textContent=ACTS[s.act][2];[...$('tools').children].forEach((b,i)=>b.setAttribute('aria-pressed',TOOLS[i][0]===tool))}
+const keep=()=>window.claude?.hot?.snapshot?.(()=>({s:{...s,paint:s.paint&&[...s.paint]},saved}));
+function change(){sync();clearTimeout(timer);timer=setTimeout(build,120);keep()}
+$('acts').innerHTML=ACTS.map(a=>`<button>${a[0]}</button>`).join('');[...$('acts').children].forEach((b,i)=>b.onclick=()=>{s.act=i;const o=ACTS[i][1];if(o.prob){preset(o.prob);Object.assign(s,o)}change();plot()});
+$('tools').innerHTML=TOOLS.map(t=>`<button>${t[1]}</button>`).join('');[...$('tools').children].forEach((b,i)=>b.onclick=()=>{tool=TOOLS[i][0];sync()});
+$('prob').onchange=e=>{preset(e.target.value);change();plot()};for(const k of['vol','mem','a1','a2'])$(k).oninput=e=>{s[k]=+e.target.value;change()};
+for(const k of['on1','on2'])$(k).onchange=e=>{s[k]=+e.target.checked;if(!s.on1&&!s.on2)s[k==='on1'?'on2':'on1']=1;change();plot()};
+$('run').onclick=()=>{if(settled)return build();run=!run;$('run').textContent=run?'Pause':'Continue'};$('again').onclick=build;
+let drag=0;const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left-G.ox)/G.u,(e.clientY-b.top-G.oy)/G.u]};
+function act(e){const[a,b]=at(e);if(tool==='load'){const i=Math.max(0,Math.min(60,Math.round(a))),j=Math.max(0,Math.min(30,Math.round(b))),d=[[i,j,0],[60,j,60-i],[i,0,j],[i,30,30-j]].slice(1).sort((p,q)=>p[2]-q[2])[0];s['p'+drag]=[Math.max(4,d[0]),d[1]];if(s.prob!=='link'){}change();return}
+ if(!s.paint)s.paint=new Array(T.ne).fill(0);const v={keep:1,clear:2,erase:3}[tool];for(let i=Math.floor(a)-1;i<=a+1;i++)for(let j=Math.floor(b)-1;j<=b+1;j++)if(i>=0&&j>=0&&i<60&&j<30)s.paint[T.el(i,j)]=v;change()}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const p=at(e);if(tool==='load'){const d=n=>{const q=s['p'+n],r=s['a'+n]*Math.PI/180;return Math.min(Math.hypot(p[0]-q[0],p[1]-q[1]),Math.hypot(p[0]-q[0]-4*Math.cos(r),p[1]-q[1]-4*Math.sin(r)))};drag=d(1)<=d(2)?1:2;if(d(drag)>6){drag=0;return}}else drag=1;act(e)};
+cv.onpointermove=e=>{if(drag)act(e)};cv.onpointerup=cv.onpointercancel=()=>drag=0;
+const key=()=>s.prob+s.on1+s.on2+'|'+s.a1+'|'+s.a2+'|'+s.p1+'|'+s.p2;
+$('save').onclick=()=>{const r=per.map((c,i)=>c/ref[i]);saved.push({k:key(),m:Math.round(frac()*100),f:Math.max(...r.filter((_,i)=>s['on'+(i+1)])),x:Array.from(x,v=>+v.toFixed(2))});plot();keep()};$('wipe').onclick=()=>{saved=saved.filter(d=>d.k!==key());plot();keep()};
+function plot(){const d=saved.filter(q=>q.k===key()),S=$('plot'),W=S.clientWidth,H=300,mx=Math.max(4,...d.map(q=>q.f))*1.12,X=m=>54+(W-74)*m/100,Y=f=>H-48-(H-68)*f/mx;
+ d.forEach((q,i)=>{q.n=i+1;q.front=!d.some(o=>o!==q&&o.m<=q.m&&o.f<=q.f&&(o.m<q.m||o.f<q.f))});const fr=d.filter(q=>q.front).sort((a,b)=>a.m-b.m),t=(x,y,v,a='middle',c='--mute',w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" font-weight="${w}" style="fill:var(${c})">${v}</text>`;
+ const st=mx>40?20:mx>15?5:mx>8?2:1;let h='';for(let f=0;f<=mx;f+=st)h+=`<line x1="54" x2="${W-20}" y1="${Y(f)}" y2="${Y(f)}" style="stroke:var(--soft)"/>`+t(46,Y(f)+5,f+'×','end');for(const m of[0,20,40,60,80,100])h+=t(X(m),H-26,m+'%');h+=t((W+34)/2,H-5,'Material used')+t(54,14,'Flexibility (lower is stiffer)','start');
+ if(fr.length>1)h+=`<polyline points="${fr.map(q=>X(q.m)+','+Y(q.f))}" fill="none" stroke="#c9a227" stroke-width="3"/>`;h+=d.map(q=>`<circle cx="${X(q.m)}" cy="${Y(q.f)}" r="8" style="fill:var(${q.front?'--navy':'--mute'})"/>`+t(X(q.m)+13,Y(q.f)-7,q.n,'start','--ink',700)).join('');
+ if(!d.length)h+=t((W+34)/2,H/2-10,'Save a design to place the first point');S.innerHTML=h;
+ $('cards').innerHTML=d.map(()=>'<figure><canvas width="240" height="120"></canvas><figcaption></figcaption></figure>').join('');d.forEach((q,i)=>{const f=$('cards').children[i];paintField(f.firstChild.getContext('2d'),240,120,q.x);f.lastChild.textContent=`${q.n}: ${q.m}%, ${fmt(q.f)}${q.front?', front':''}`})}
+const ro=new ResizeObserver(()=>{show();plot()});
+function boot(d){preset('arm');if(d&&d.s){s={...s,...d.s};saved=d.saved||[]}sync();build();plot();ro.observe(cv);new MutationObserver(()=>{show();plot()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});requestAnimationFrame(tick)}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}</script><script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

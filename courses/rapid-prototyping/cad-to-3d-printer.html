@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAD to 3D printer</title>
+<meta name="claude:search" content="Interactive infographic on the practical steps of 3D printing (FFF/FDM), from CAD model through mesh export, orientation, slicing, G-code and process parameters to defects. One flanged bushing is carried through every step; the reader moves sliders in a working mini slicer and sees layers, toolpath, time, mass and warnings change. Blue build-plate look with orange filament. Also: slicer simulator, additive manufacturing teaching aid.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a2b);--ink:light-dark(#10202f,#e9f0f7);--mut:light-dark(#4a5c6d,#a9bacb);--line:light-dark(#cbd6e0,#2b4159);--plate:light-dark(#1b5aa6,#123f78);--deep:light-dark(#123f78,#0a2a52);--tint:light-dark(#eaf2fb,#12263d);--hot:#ff6a3d;--link:light-dark(#1b5aa6,#8fc1ff);--bad:light-dark(#b3261e,#ff9d8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:700;text-wrap:balance}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}.mut{color:var(--mut)}small,.s{font-size:15px}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(24px,4vw,56px);margin-top:24px}
+button,select{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--plate);border-color:var(--plate);color:#fff}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+label.c{display:grid;grid-template-columns:1fr auto;gap:0 12px;margin:0 0 14px;font-weight:600}label.c b{font-variant-numeric:tabular-nums}label.c span{grid-column:1/-1;font-size:14px;font-weight:400;color:var(--mut);line-height:1.35}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--line),var(--line)) center/100% 6px no-repeat;cursor:pointer}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--hot);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--hot)}input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--hot);border:3px solid var(--bg)}label.c select{grid-column:1/-1;width:100%}
+canvas,svg{display:block;width:100%}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:start;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{background:var(--plate);color:#fff;padding-block:clamp(24px,3vw,44px)}
+#hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 48px;align-items:center}
+#hero p{font-size:18px}#cv3{height:clamp(300px,44vw,500px)}
+#stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:20px}
+#stages button{background:transparent;border-color:#ffffff80;color:#fff;padding:6px 4px}#stages button[aria-pressed=true]{background:#fff;color:#123f78;border-color:#fff}
+#stxt{min-height:8.5em;margin-top:16px}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);padding:0 max(5vw,16px);display:flex;gap:22px;overflow-x:auto}nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:12px 0}nav a:hover{text-decoration:underline}
+@media(max-width:640px){#hero{grid-template-columns:minmax(0,1fr)}#cv3{height:270px;order:-1}#stages button{font-size:14px;padding:4px 0}#stxt{min-height:10em}nav{position:static}}
+</style>
+<header class="band" id="top"><div id="hero">
+<div><h1>From CAD model to 3D printer</h1>
+<p style="margin-top:14px">One flanged bushing, followed through every step of filament printing (FFF/FDM). Your choices carry forward: change the design and the slicer, G-code and warnings change with it.</p>
+<div id="stages" role="group" aria-label="Stage of the part"></div><div id="stxt" aria-live="polite"></div></div>
+<canvas id="cv3" role="img" aria-label="The flanged bushing drawn at the selected stage"></canvas>
+</div></header>
+<nav aria-label="Sections"><a href="#design">Design</a><a href="#export">Export</a><a href="#orient">Orient</a><a href="#slice">Slice</a><a href="#software">Software</a><a href="#gcode">G-code</a><a href="#process">Process</a><a href="#defects">Defects</a><a href="#check">Checklist</a></nav>
+
+<style>.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 36px;margin-top:28px}.rules div{border-top:1.5px solid var(--line);padding:14px 0 18px}.rules b{display:block;font-size:26px;line-height:1.1;color:var(--link)}.rules p{margin:4px 0 0;font-size:16px}.out{font-weight:600;min-height:3em}</style>
+<section class="band" id="design"><h2>Design for the nozzle, not just the function</h2>
+<p>A shape that is valid in CAD can still be unprintable. Two checks catch most problems: can each layer rest on the one below, and does each wall hold a whole number of extruded lines?</p>
+<div class="two"><div><h3>Overhang under the collar</h3><svg id="ovh" viewBox="0 0 420 250" role="img" aria-label="Cross-section of the collar overhang"></svg><div id="c-ang"></div><p class="out" id="ovt" aria-live="polite"></p></div>
+<div><h3>Thin-wall fit</h3><svg id="wal" viewBox="0 0 420 250" role="img" aria-label="Wall seen from above, filled with extruded lines"></svg><div id="c-wall"></div><p class="out" id="wat" aria-live="polite"></p></div></div>
+<div class="rules">
+<div><b>≥ 0.8 mm</b><p>Wall thickness for a 0.4 mm nozzle: two lines. Use 1.2 mm or more if it carries load.</p></div>
+<div><b>0.2 to 0.5 mm</b><p>Clearance between mating parts. Use the larger end for parts printed already assembled.</p></div>
+<div><b>≈ 5 mm, then 10 mm</b><p>Bridges under 5 mm print cleanly. Beyond about 10 mm, expect sag or test first.</p></div>
+<div><b>Holes print small</b><p>Often by 0.1 to 0.4 mm. Oversize them in CAD, or print undersize and ream if the fit matters.</p></div>
+<div><b>Teardrop</b><p>Use a teardrop or diamond for horizontal holes. The pointed roof supports itself.</p></div>
+<div><b>0.5 mm × 45°</b><p>Chamfer the bottom edge, not fillet it. It hides elephant's foot and avoids a near-flat first overhang.</p></div></div>
+</section>
+
+<style>#export,#software,#process{background:var(--tint)}.faults{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px 32px;margin:32px auto}.faults svg{height:110px;width:auto;margin-bottom:8px}.faults p{font-size:16px;margin:0}</style>
+<section class="band" id="export"><h2>Export: your circles become polygons</h2>
+<p>An STL stores only triangles, with no units, material or design history. The tolerance you pick at export is permanent, because the slicer cannot recover the true curve.</p>
+<div class="two"><svg id="mesh" viewBox="0 0 420 330" role="img" aria-label="Bore and flange as polygons against the true circles"></svg>
+<div><div id="c-seg"></div><table><tbody id="mtab"></tbody></table><p style="margin-top:14px" class="out" id="mst" aria-live="polite"></p></div></div>
+<div class="faults">
+<div><svg viewBox="0 0 160 110"><path d="M20 90 60 20 140 30 130 95Z" fill="#1b5aa6"/><path d="M75 45 110 50 85 78Z" fill="var(--tint)" stroke="#ff6a3d" stroke-width="3"/></svg><h3>Open edge</h3><p>A missing triangle means the part has no inside. Stitch the surfaces in CAD, or use the slicer's repair tool.</p></div>
+<div><svg viewBox="0 0 160 110"><path d="M20 90 75 25 85 95ZM85 95 75 25 145 85Z" fill="#1b5aa6" stroke="var(--tint)" stroke-width="2"/><path d="M50 70 25 40m0 0 2 13m-2-13 12 4M105 62l-8 28m0 0-7-10m7 10 10-6" stroke="#ff6a3d" stroke-width="4" fill="none"/></svg><h3>Flipped normal</h3><p>One facet points inward, so solid reads as void. Recalculate the normals before slicing.</p></div>
+<div><svg viewBox="0 0 160 110"><path d="M10 60h65v42H10ZM75 18h65v42H75Z" fill="#1b5aa6"/><circle cx="75" cy="60" r="8" fill="none" stroke="#ff6a3d" stroke-width="4"/></svg><h3>Non-manifold edge</h3><p>Two bodies share only an edge. Overlap them slightly, or separate them, then union.</p></div>
+<div><svg viewBox="0 0 160 110"><path d="M10 10h90v90H10Z" fill="none" stroke="#1b5aa6" stroke-width="3" stroke-dasharray="6 5"/><path d="M126 96h4v4h-4Z" fill="#ff6a3d" stroke="#ff6a3d" stroke-width="3"/></svg><h3>Wrong units</h3><p>An inch model read as millimetres arrives 25.4 times too small. Check one dimension after import.</p></div></div>
+<table class="stack"><thead><tr><th>Format</th><th>What it keeps</th><th>Use it when</th></tr></thead><tbody id="fmt"></tbody></table>
+</section>
+
+<style>#ori{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}#ori button{padding:12px;font-size:16px;line-height:1.2}#ori svg{margin-bottom:8px}#ori button[aria-pressed=true] svg{background:#ffffff14}#orit{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px 32px}</style>
+<section class="band" id="orient"><h2>Orientation decides where the part breaks</h2>
+<p>Printed parts are anisotropic: the bond between layers is weaker than the filament itself. Choose the load, then compare the three ways to lay the part on the plate.</p>
+<div class="row" id="loads" role="group" aria-label="Load case"></div><div id="ori"></div><div id="orit" aria-live="polite"></div>
+</section>
+
+<style>
+#slice{background:var(--plate);color:#fff}#bench{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;margin-top:24px}
+#set{padding:18px;border-inline-end:1px solid var(--line)}#tabs{margin-bottom:16px}#tabs button,#pre button{padding:6px 12px;font-size:15px}#view{display:flex;flex-direction:column}
+#view figure{margin:0;padding:12px;background:var(--deep)}#cvs{height:clamp(220px,28vw,350px)}#cvt{height:250px}#mid{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);background:var(--deep)}#mid>div{background:var(--bg);padding-top:8px}figcaption{color:#fff;font-size:14px}
+#lay{padding:12px 18px 0}#kpi{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;padding:8px 18px}#kpi b{display:block;font-size:clamp(22px,2.6vw,30px);line-height:1.1}#kpi span{font-size:14px;color:var(--mut)}
+#brk{padding:8px 18px}.br{display:grid;grid-template-columns:8.5em 1fr 4.5em;gap:10px;align-items:center;font-size:15px;min-height:26px}.br i{display:block;height:14px;border-radius:2px}.br b{text-align:end;font-variant-numeric:tabular-nums}
+#msg{list-style:none;margin:0;padding:10px 18px 20px}#msg li{padding:9px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4}#msg b{color:var(--bad)}#msg .n b{color:var(--link)}
+@media(max-width:860px){#bench{grid-template-columns:minmax(0,1fr)}#view{order:-1}#set{border:0;border-top:1px solid var(--line)}}@media(max-width:560px){#mid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="slice"><h2>The slicer: geometry becomes toolpaths</h2>
+<p>Start from a preset, change one setting, and watch the preview, the estimate and the warnings. Scrub the layer slider just as you would before sending a real job.</p>
+<div class="row" id="pre" role="group" aria-label="Presets"></div>
+<div id="bench"><div id="set"><div class="row" id="tabs" role="tablist" aria-label="Slicer settings"></div><div id="ctl"></div></div>
+<div id="view"><figure><canvas id="cvs" role="img" aria-label="Cross-section of the sliced part"></canvas><figcaption>Cross-section, white line marks the layer shown</figcaption></figure><div id="mid"><figure><canvas id="cvt" role="img" aria-label="Toolpath of the current layer from above"></canvas><figcaption id="tcap"></figcaption></figure><div><div id="lay"></div><div id="kpi"></div></div></div>
+<div id="brk"></div><ul id="msg" aria-live="polite"></ul></div></div>
+<p class="s" style="margin-top:14px">Time, mass and flow are calculated from the bushing's geometry with simplified motion (25% added for travel and acceleration). Trust your own slicer for the final figure.</p>
+</section>
+
+<section class="band" id="software"><h2>Same settings, different names</h2>
+<p>PrusaSlicer grew out of Slic3r, Bambu Studio out of PrusaSlicer, and OrcaSlicer out of Bambu Studio, so their logic is similar. Cura has its own engine. All four are free; resin printers use different tools such as PreForm, Chitubox or Lychee.</p>
+<table class="stack"><thead><tr><th>What it controls</th><th>PrusaSlicer</th><th>Bambu Studio, OrcaSlicer</th><th>UltiMaker Cura</th></tr></thead><tbody id="names"></tbody></table>
+<p style="margin-top:18px"><b>Watch the support angle.</b> PrusaSlicer, Bambu Studio and OrcaSlicer measure the threshold from the horizontal; Cura measures it from the vertical. Typing 30° supports only shallow slopes in the first three, but far more of the part in Cura.</p>
+</section>
+
+<style>#gc{background:#0a2038;color:#dbe9f8;border-radius:8px;padding:10px;font:15px/1.4 ui-monospace,Consolas,monospace}#gc button{display:block;width:100%;text-align:start;background:none;border:0;color:inherit;font:inherit;min-height:34px;padding:4px 10px;border-radius:4px;overflow-wrap:anywhere}#gc button[aria-pressed=true]{background:var(--hot);color:#10202f}#gx{align-self:start;position:sticky;top:80px}#gx p{font-size:19px}</style>
+<section class="band" id="gcode"><h2>G-code: read it before you trust it</h2>
+<p>This is the layer you selected above, written with your current settings. Select a line to see what it does.</p>
+<div class="two"><div id="gc"></div><div id="gx" aria-live="polite"></div></div></section>
+
+<style>#mat{margin-top:20px}.m{display:grid;grid-template-columns:5em 1fr 17em;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.m .t{position:relative;height:30px;background:var(--bg);border-radius:4px}.m .t i{position:absolute;height:100%;background:var(--plate);border-radius:4px;color:#fff;}.m .t u{position:absolute;top:-5px;bottom:-5px;width:4px;background:var(--hot)}.m p{margin:0;font-size:15px;line-height:1.35}.m button{padding:6px 4px}
+@media(max-width:700px){.m{grid-template-columns:4.5em 1fr}.m p{grid-column:1/-1}}.up{color:var(--link);font-weight:600}.dn{color:var(--bad);font-weight:600}</style>
+<section class="band" id="process"><h2>Process parameters start with the material</h2>
+<p>Bars show the usual nozzle temperature window; the orange mark is your current setting. Select a material to load it into the slicer. Figures are typical, so the spool label takes priority.</p>
+<div id="mat"></div>
+<h3 style="margin-top:40px">What each parameter trades away</h3>
+<table class="eff stack"><thead><tr><th>Increase this</th><th>Print time</th><th>Strength</th><th>Surface and detail</th><th>Main risk</th></tr></thead><tbody id="eff"></tbody></table>
+<h3 style="margin-top:40px">If the printer is not filament-based</h3>
+<table class="stack"><thead><tr><th>Process</th><th>Parameters that matter</th><th>What changes in the model</th></tr></thead><tbody id="oth"></tbody></table>
+</section>
+
+<style>#dl{margin:20px auto}#dx{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr);gap:20px 40px}#dx svg{background:var(--plate);border-radius:8px}#dx ul{margin:0;padding-inline-start:20px}#dx li{margin-bottom:6px}@media(max-width:860px){#dx{grid-template-columns:1fr 1fr}#dx>div:first-child{grid-column:1/-1;max-width:320px}}@media(max-width:560px){#dx{grid-template-columns:1fr}}</style>
+<section class="band" id="defects"><h2>Read the defect, then change one thing</h2>
+<p>Select what you see on the part. Causes are listed in the order worth checking.</p>
+<div class="row" id="dl" role="group" aria-label="Defects"></div><div id="dx" aria-live="polite"></div></section>
+
+<style>#check{background:var(--deep);color:#fff}#cal{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:18px 24px;margin:18px auto 36px}#cal li{border-top:4px solid var(--hot);padding-top:10px;font-size:16px}#cal b{display:block;font-size:18px}#ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 40px}#ck label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid #ffffff40;padding:6px 0;cursor:pointer}#ck input{width:22px;height:22px;flex:none;accent-color:var(--hot)}#check button{background:transparent;color:#fff;border-color:#ffffff80;margin-top:18px}</style>
+<section class="band" id="check"><h2>Calibrate once, check every time</h2>
+<p>For each new filament, work from left to right. Every step assumes the one before it is right.</p>
+<ol id="cal"></ol><h3>Before you press print: <span id="ckn"></span></h3><div id="ck"></div><button id="ckr">Clear the checklist</button>
+<p class="s" style="margin:32px auto 0">Reference points: <a style="color:#fff" href="https://help.prusa3d.com/materials">Prusa material guide</a>, <a style="color:#fff" href="https://help.prusa3d.com/article/layers-and-perimeters_1748">Prusa on layers and perimeters</a>, <a style="color:#fff" href="https://help.prusa3d.com/article/max-volumetric-speed_127176">Prusa on volumetric speed</a>, <a style="color:#fff" href="https://www.hubs.com/knowledge-base/how-design-parts-fdm-3d-printing/">Hubs FDM design guide</a>, <a style="color:#fff" href="https://www.amf.uzh.ch/dam/jcr:fd1ee024-1a98-488b-89ec-ffd85befa786/Design-Guideline-FDM.pdf">University of Zurich FDM guideline</a>. Other values are common workshop practice.</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),PI=Math.PI,f=(x,n=0)=>x.toFixed(n);
+const C={ow:'#ff6a3d',iw:'#ffc24a',so:'#b79bff',inf:'#ff8fa3',sup:'#7fd6c2'};
+const D={ang:60,wall:1.2,seg:48,load:'ax',ori:'up',noz:.4,lh:.2,per:3,inf:15,pat:'grid',tb:5,sup:'none',brim:'no',seam:'aligned',spd:60,mat:'PLA',nt:215,bt:60,fan:100,dry:'yes',ret:.8,drv:'direct',enc:'no',lay:.5,tab:'Print',stage:3,g:8,def:0,ck:[]};
+let S={...D};try{S={...D,...JSON.parse(localStorage.getItem('cad2print')||'{}')}}catch(e){}
+const M={PLA:{n:[185,235],b:[50,60],d:1.24,q:15,fan:[70,100],set:[215,60,100],t:'Easiest to print; softens near 60 °C',e:0},
+PETG:{n:[215,270],b:[70,90],d:1.27,q:8,fan:[20,60],set:[240,85,40],t:'Tough, strings easily; can bond too hard to smooth PEI',e:0},
+ABS:{n:[230,260],b:[90,110],d:1.04,q:11,fan:[0,20],set:[250,100,10],t:'Heat resistant, warps; enclose and ventilate',e:1},
+ASA:{n:[240,265],b:[90,110],d:1.07,q:11,fan:[0,25],set:[255,105,15],t:'Like ABS, but UV stable for outdoors; ventilate',e:1},
+TPU:{n:[210,240],b:[40,60],d:1.21,q:3,fan:[40,100],set:[225,50,60],t:'Flexible; print slowly, direct drive preferred',e:0},
+Nylon:{n:[240,285],b:[70,115],d:1.12,q:8,fan:[0,25],set:[265,90,10],t:'Wear resistant; dry it first and print from a dry box',e:1}};
+/* geometry: bore r 8, flange r 30 x 6, boss r 16, collar r 24, height 40 */
+const z1=34,z0=()=>S.ang>=90?34:34-8/Math.tan(S.ang*PI/180);
+const ro=(z)=>{if(z<0||z>40)return 0;if(z<6)return 30;const a=z0();if(z<a)return 16;if(z<z1)return 16+8*(z-a)/(z1-a);return 24};
+const lw=()=>S.noz*1.125,bead=()=>S.lh*(lw()-S.lh*(1-PI/4)),vmax=()=>M[S.mat].q/bead(),vel=()=>Math.min(S.spd,vmax());
+const hasSup=()=>S.sup==='all'&&S.ang>45,solidAt=z=>{let m=1e9;for(let k=1;k<=S.tb;k++)m=Math.min(m,ro(z+k*S.lh),ro(z-k*S.lh));return m};
+function slice(){const n=Math.round(40/S.lh),w=lw(),v=vel(),A=bead(),L={ow:0,iw:0,so:0,inf:0,sup:0},T={ow:0,iw:0,so:0,inf:0,sup:0};let slow=0,tot=0;
+ for(let i=0;i<n;i++){const z=(i+.5)*S.lh,R=ro(z),l={ow:2*PI*(R-w/2+8+w/2),iw:0,so:0,inf:0,sup:0};
+  let k=1;for(;k<S.per&&R-w*(k+1)>8+w*(k);k++)l.iw+=2*PI*(R+8);
+  const a=8+w*k,b=R-w*k;if(b>a){const s=Math.min(b,Math.max(a,solidAt(z))),As=PI*(b*b-s*s),Ai=PI*(s*s-a*a);l.so=As/w;l.inf=Ai/w*S.inf/100}
+  if(hasSup()&&z>6&&z<z1){const q=Math.max(16,ro(z));l.sup=PI*(24*24-q*q)/w*.15}
+  if(i==0&&S.brim=='yes')l.sup+=PI*(35*35-900)/w;
+  const t={ow:l.ow/(v*.5),iw:l.iw/v,so:l.so/(v*.8),inf:l.inf/v,sup:l.sup/v};let s=0;for(const j in t)s+=t[j];const g=s<8?8/s:1;if(g>1)slow++;for(const j in t){T[j]+=t[j]*g;L[j]+=l[j]}tot+=s*g}
+ let len=0;for(const j in L)len+=L[j];const vol=len*A;return{n,T,tr:tot*.25,tot:tot*1.25,vol,m:vol/1000*M[S.mat].d,fil:vol/2.405/1000,slow}}
+const hm=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
+/* canvas helpers */
+const fit=c=>{const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=Math.round(w*r)||c.height!=Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return[x,w,h]};
+const mix=(t)=>{const a=[138,38,14],b=[255,106,61],c=[255,196,160];t=Math.max(0,Math.min(1,t));const[p,q,u]=t<.6?[a,b,t/.6]:[b,c,(t-.6)/.4];return`rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*u))})`};
+const ST=[['CAD','Exact geometry','Curves and dimensions are mathematically exact and fully editable. Nothing here knows about nozzles, gravity or layers yet.'],['Mesh','A shell of flat triangles','Exporting swaps exact curves for facets. Too few and the bore is visibly polygonal; too many and files get heavy with no gain.'],['Slice','A stack of flat outlines','The slicer cuts the model at every layer height. Sloped faces turn into steps, and the collar starts to hang over air.'],['Toolpath','A route for the nozzle','Each outline is filled with walls, solid skin and infill. Speed, flow, cooling and seam position are assigned here.'],['Print','Plastic, with consequences','Beads cool, shrink and bond. Accuracy and strength now depend on temperature, adhesion and the choices made upstream.']];
+let yaw=0,prog=.62;
+function hero(){const[x,W,H]=fit($('cv3')),s=Math.min(W/86,H/72),sn=.46,cs=Math.sqrt(1-sn*sn),cx=W/2,cy=H*.71;
+ const P=(r,a,z)=>[cx+r*Math.cos(a)*s,cy+r*Math.sin(a)*sn*s-z*cs*s],poly=p=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath()};
+ const E=(r,z,ccw)=>x.ellipse(cx,cy-z*cs*s,r*s,r*s*sn,0,0,2*PI,ccw),st=S.stage;
+ /* plate */
+ const pl=(dz)=>[[-37,-31],[37,-31],[37,31],[-37,31]].map(([a,b])=>[cx+(a-b*.12)*s,cy+b*sn*s+dz]);
+ if(st>1){x.fillStyle='#0a2a52';poly(pl(1.6*s));x.fill();x.fillStyle='#5b96d8';poly(pl(0));x.fill();x.strokeStyle='#ffffff38';x.lineWidth=1;for(let i=-30;i<=30;i+=10){x.beginPath();x.moveTo(cx+(i+3.7)*s,cy-31*sn*s);x.lineTo(cx+(i-3.7)*s,cy+31*sn*s);x.moveTo(cx+(-37-i*.12)*s,cy+i*sn*s);x.lineTo(cx+(37-i*.12)*s,cy+i*sn*s);x.stroke()}}
+ x.fillStyle='#06203f66';x.beginPath();E(31.5,-.6);x.fill();
+ if(st<2){const N=st?Math.min(S.seg,64):120,a0=z0(),pr=[[30,0],[30,6],[16,6],[16,a0],[24,z1],[24,40]];
+  const face=(p,q,inn)=>{for(let i=0;i<N;i++){const a=i/N*2*PI+yaw,b=(i+1)/N*2*PI+yaw,m=(a+b)/2,dr=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dr,dz)||1;let nr=dz/l,nz=-dr/l;if(inn){nr=-nr;nz=-nz}
+   const front=nr*Math.sin(m)*cs+nz*sn;if(front<=0)continue;const lit=.34+.42*Math.max(0,nz)+.5*Math.max(0,nr*(Math.cos(m)*-.75+Math.sin(m)*.55));x.fillStyle=mix(inn?lit*.6:lit);poly([P(p[0],a,p[1]),P(p[0],b,p[1]),P(q[0],b,q[1]),P(q[0],a,q[1])]);x.fill();x.strokeStyle=st?'#fff':x.fillStyle;x.lineWidth=st?.9:.8;x.stroke()}};
+  for(let i=0;i<5;i++)face(pr[i],pr[i+1]);face([24,40],[8,40]);
+  const ring=[...Array(N)].map((_,i)=>P(8,i/N*2*PI+yaw,40));x.save();poly(ring);x.clip();x.fillStyle='#5a1808';x.fill();face([8,0],[8,40],1);x.restore();
+  if(!st){x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=1.3;x.font='600 14px Barlow,sans-serif';x.textAlign='center';const y=cy+31*sn*s+16;x.beginPath();x.moveTo(cx-30*s,cy);x.lineTo(cx-30*s,y+5);x.moveTo(cx+30*s,cy);x.lineTo(cx+30*s,y+5);x.moveTo(cx-30*s,y);x.lineTo(cx-28,y);x.moveTo(cx+28,y);x.lineTo(cx+30*s,y);const X=cx+34*s,t=cy-40*cs*s;x.moveTo(cx+24*s,t);x.lineTo(X+5,t);x.moveTo(cx+30*s,cy);x.lineTo(X+5,cy);x.moveTo(X,t);x.lineTo(X,(t+cy)/2-12);x.moveTo(X,(t+cy)/2+12);x.lineTo(X,cy);x.stroke();x.fillText('Ø 60',cx,y+5);x.fillText('40',X,(t+cy)/2+5);x.fillText('Ø 16',cx,t-24*sn*s-10)}
+ }else{const h=st==2?1.6:st==3?1:.4,n=Math.round(40/h),top=st==3?Math.max(3,Math.round(n*prog)):n;
+  for(let i=0;i<top;i++){const z=i*h,R=ro(z+h/2),Rn=i==top-1?0:ro(z+h*1.5),gap=st==2?.35*h:0;
+   const g=x.createLinearGradient(cx-R*s,0,cx+R*s,0);g.addColorStop(0,mix(.5));g.addColorStop(.28,mix(.85));g.addColorStop(.6,mix(.5));g.addColorStop(1,mix(.12));
+   const st2=Math.max(1,Math.ceil(h*cs*s/1.5));for(let k=0;k<=st2;k++){const zz=z+(h-gap)*k/st2;x.beginPath();E(R,zz);E(8,zz,true);x.fillStyle=k==0&&st!=4?mix(.02):g;x.fill('evenodd')}
+   const zt=z+h-gap;x.beginPath();E(10,zt);E(8,zt,true);x.fillStyle=mix(.12);x.fill('evenodd');
+   if(Rn<R){x.beginPath();E(R,zt);E(8,zt,true);x.fillStyle=mix(.78);x.fill('evenodd')}
+   if(st==4){x.strokeStyle='#7a200a55';x.lineWidth=.6;x.beginPath();E(R,zt);x.stroke()}}
+  if(st==3){const z=top*h,R=ro(z-h/2);x.save();x.beginPath();E(R,z);E(8,z,true);x.clip('evenodd');x.fillStyle='#7a200a';x.fillRect(0,0,W,H);x.strokeStyle=C.inf;x.lineWidth=2;x.beginPath();for(let i=-60;i<60;i+=5){const y=cy-z*cs*s;x.moveTo(cx+(i-30)*s,y-30*sn*s);x.lineTo(cx+(i+30)*s,y+30*sn*s);x.moveTo(cx+(i+30)*s,y-30*sn*s);x.lineTo(cx+(i-30)*s,y+30*sn*s)}x.stroke();x.restore();
+   for(const[r,c]of[[R-.6,C.ow],[R-1.8,C.iw],[8.6,C.ow],[9.8,C.iw]]){x.strokeStyle=c;x.lineWidth=1.1*s;x.beginPath();x.ellipse(cx,cy-z*cs*s,r*s,r*s*sn,0,0,2*PI);x.stroke()}
+   const[a,b]=P(R-.6,yaw*6,z);x.fillStyle='#d9a441';poly([[a-1,b],[a+1,b],[a+5,b-8],[a+5,b-16],[a-5,b-16],[a-5,b-8]]);x.fill();x.fillStyle='#e9edf2';x.fillRect(a-11,b-36,22,20);x.fillStyle='#aab6c4';x.fillRect(a+3,b-36,8,20);x.fillStyle='#10202f';x.fillRect(a-2,b-60,4,24)}}
+}
+/* bench drawings */
+function section(){const[x,W,H]=fit($('cvs')),s=Math.min((W-8)/72,(H-16)/44),cx=W/2,by=H-12,h=S.lh,w=lw(),n=Math.round(40/h),Y=z=>by-z*s;
+ const box=(a,b,z,c)=>{if(b<=a)return;x.fillStyle=c;const e=h*s>3?.6:0;x.fillRect(cx+a*s,Y(z+h)+e/2,(b-a)*s,h*s-e+.2);x.fillRect(cx-b*s,Y(z+h)+e/2,(b-a)*s,h*s-e+.2)};
+ x.fillStyle='#5b96d8';x.fillRect(0,by,W,5);
+ for(let i=0;i<n;i++){const z=i*h,m=z+h/2,R=ro(m),k=Math.min(S.per,Math.floor((R-8)/2/w)),a=8+w*k,b=R-w*k,q=Math.min(b,Math.max(a,solidAt(m)));
+  if(hasSup()&&m>6&&m<z1&&R<24)for(let r=R+.5;r<23.6;r+=2.4)box(r,r+.7,z,C.sup);
+  if(!i&&S.brim=='yes')box(30,35,z,C.sup);
+  box(8,8+w,z,C.ow);box(R-w,R,z,C.ow);box(8+w,a,z,C.iw);box(b,R-w,z,C.iw);box(q,b,z,C.so);box(a,q,z,'#8f3140')}
+ /* infill strands in section */
+ x.fillStyle=C.inf;const gap=S.inf?Math.max(w,w*200/S.inf/2):0;if(S.inf)for(let i=0;i<n;i++){const z=i*h,m=z+h/2,R=ro(m),a=8+w*S.per,q=Math.min(R-w*S.per,Math.max(a,solidAt(m)));for(let r=Math.ceil(a/gap)*gap;r+w<q;r+=gap){const o=S.pat=='gyroid'?Math.sin(z*2*PI/(gap*2.5))*gap*.4:0,p=r+o;if(p>a&&p+w<q){x.fillRect(cx+p*s,Y(z+h),w*s,h*s+.3);x.fillRect(cx-(p+w)*s,Y(z+h),w*s,h*s+.3)}}}
+ if(S.ang>45&&!hasSup()){x.strokeStyle='#fff';x.setLineDash([4,3]);x.lineWidth=2;x.beginPath();for(const d of[1,-1]){x.moveTo(cx+d*16.5*s,Y(z0())+4);x.lineTo(cx+d*24*s,Y(z1)+4)}x.stroke();x.setLineDash([]);x.fillStyle='#fff';x.font='600 14px Barlow,sans-serif';x.textAlign='center';x.fillText('unsupported',cx+27*s,Y(z1)+30)}
+ const z=(layer()+.5)*h;x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.moveTo(0,Y(z));x.lineTo(W,Y(z));x.stroke()}
+const layer=()=>Math.min(Math.round(40/S.lh)-1,Math.round(S.lay*(Math.round(40/S.lh)-1)));
+const rnd=i=>{const v=Math.sin(i*127.1)*43758.5;return(v-Math.floor(v))*2*PI};
+function top(){const[x,W,H]=fit($('cvt')),s=Math.min(W,H)/(S.brim=='yes'?73:63),i=layer(),z=(i+.5)*S.lh,R=ro(z),w=lw();x.translate(W/2,H/2);x.scale(s,-s);
+ const k=Math.min(S.per,Math.floor((R-8)/2/w)),a=8+w*k,b=R-w*k,q=Math.min(b,Math.max(a,solidAt(z)));
+ const ann=(r1,r2)=>{x.beginPath();x.arc(0,0,r2,0,2*PI);x.arc(0,0,r1,0,2*PI,true)},lines=(g,an)=>{x.save();x.rotate(an);x.beginPath();for(let y=-31;y<31;y+=g){x.moveTo(-31,y);x.lineTo(31,y)}x.stroke();x.restore()};
+ ann(8,R);x.fillStyle='#4a1a10';x.fill('evenodd');x.lineWidth=w*.92;
+ const fillr=(r1,r2,c,fn)=>{if(r2-r1<.05)return;x.save();ann(r1,r2);x.clip('evenodd');x.strokeStyle=c;fn();x.restore()};
+ fillr(q,b,C.so,()=>lines(w,i%2?PI/4:-PI/4));
+ if(S.inf)fillr(a,q,C.inf,()=>{const g=w*100/S.inf;if(S.pat=='lines')lines(g,i%2?PI/4:-PI/4);else if(S.pat=='grid'){lines(2*g,PI/4);lines(2*g,-PI/4)}else if(S.pat=='tri'){for(let t=0;t<3;t++)lines(3*g,t*PI/3)}else if(S.pat=='conc'){x.beginPath();for(let r=a+g/2;r<q;r+=g){x.moveTo(r,0);x.arc(0,0,r,0,2*PI)}x.stroke()}else{const p=2.4*g,ph=z*2*PI/p;x.beginPath();for(let y=-32;y<32;y+=p/2){const sg=Math.round(y/(p/2))%2?1:-1;for(let u=-31;u<=31;u+=.5){const v=y+sg*p*.2*Math.sin(u*2*PI/p+ph);u==-31?x.moveTo(u,v):x.lineTo(u,v)}}x.stroke()}});
+ const circ=(r,c)=>{x.strokeStyle=c;x.beginPath();x.arc(0,0,r,0,2*PI);x.stroke()};for(let j=k-1;j>=0;j--){const c=j?C.iw:C.ow;circ(8+w*(j+.5),c);circ(R-w*(j+.5),c)}
+ if(hasSup()&&z>6&&z<z1&&R<24)fillr(R+.4,24,C.sup,()=>lines(2.5,0));if(!i&&S.brim=='yes')for(let r=30+w/2;r<35;r+=w)circ(r,C.sup);
+ const an=S.seam=='aligned'?-PI/4:S.seam=='rear'?PI/2:rnd(i);x.fillStyle='#fff';x.beginPath();x.arc(Math.cos(an)*(R-w/2),Math.sin(an)*(R-w/2),1.1,0,2*PI);x.fill();
+ $('tcap').textContent=`Layer ${i+1} from above, white dot is the seam`}
+/* controls */
+const sl=(k,l,a,b,st,u,h,n=2)=>({k,l,a,b,st,u,h,n}),se=(k,l,o,h)=>({k,l,o,h});
+const CT={Print:[sl('lh','Layer height',.05,.6,.05,' mm','Sets vertical resolution and time. Keep below 80% of nozzle diameter.'),sl('per','Perimeters (walls)',1,8,1,'','The main lever for strength, more so than infill.',0),sl('tb','Top and bottom layers',1,10,1,'','Solid skins. Aim for at least 0.8 mm in total.',0),sl('inf','Infill density',0,100,5,' %','Holds up the top skin. 10 to 20% suits most parts.',0),se('pat','Infill pattern',{lines:'Rectilinear (fast, lines cross between layers)',grid:'Grid (fast, crosses itself in each layer)',gyroid:'Gyroid (near-isotropic, no crossings)',tri:'Triangles (stiff in plane)',conc:'Concentric (flexible parts)'},'Grid can catch the nozzle at crossings at high density.'),se('sup','Supports',{none:'None',plate:'On build plate only',all:'Everywhere'},'Needed where the collar hangs more than 45° from vertical.'),se('brim','Bed adhesion',{no:'Skirt only',yes:'5 mm brim'},'A brim resists corner lift; trim it off afterwards.'),se('seam','Seam position',{aligned:'Aligned',rear:'Rear',random:'Random'},'Every closed loop leaves a small mark where it starts.'),sl('spd','Print speed',10,300,10,' mm/s','Outer walls run at half this speed here, for finish.',0)],
+Filament:[se('mat','Material',Object.fromEntries(Object.keys(M).map(k=>[k,k])),'Loads typical temperatures and cooling.'),sl('nt','Nozzle temperature',180,290,5,' °C','Hotter bonds better, but strings and sags more.',0),sl('bt','Bed temperature',0,120,5,' °C','Keeps the base near its softening point so it grips.',0),sl('fan','Part cooling fan',0,100,5,' %','Sharpens overhangs; too much weakens layer bonds.',0),se('dry','Filament condition',{yes:'Dried, stored sealed',no:'Open spool, humid room'},'Moisture boils in the nozzle and leaves pits and strings.')],
+Printer:[se('noz','Nozzle diameter',{'0.25':'0.25 mm','0.4':'0.4 mm (default)','0.6':'0.6 mm','0.8':'0.8 mm'},'Sets line width, smallest XY detail and largest layer.'),se('drv','Extruder',{direct:'Direct drive',bowden:'Bowden tube'},'A Bowden tube is springy, so it needs longer retraction.'),sl('ret','Retraction',0,7,.1,' mm','Pulls filament back before travel moves to stop oozing.',1),se('enc','Enclosure',{no:'Open frame',yes:'Enclosed'},'Keeps the part warm so it shrinks evenly.')]};
+const one={ang:sl('ang','Collar overhang from vertical',20,90,5,'°','0° is a vertical wall, 90° a flat shelf.',0),wall:sl('wall','Wall thickness in CAD',.3,4,.05,' mm','The line width is set by the nozzle you choose in the slicer.'),seg:sl('seg','Segments per circle',8,200,4,'','CAD exporters set this through chord and angle tolerance.',0)};
+const html=c=>c.o?`<label class="c" for="i-${c.k}">${c.l}<select id="i-${c.k}" data-k="${c.k}">${Object.entries(c.o).map(([v,t])=>`<option value="${v}"${String(S[c.k])==v?' selected':''}>${t}</option>`).join('')}</select><span>${c.h}</span></label>`:`<label class="c" for="i-${c.k}">${c.l}<b id="o-${c.k}">${f(S[c.k],c.n)+c.u}</b><input type="range" id="i-${c.k}" data-k="${c.k}" min="${c.a}" max="${c.b}" step="${c.st}" value="${S[c.k]}"><span>${c.h}</span></label>`;
+const all=[...Object.values(CT).flat(),...Object.values(one)];
+const PR={Standard:{lh:.2,per:3,inf:15,tb:5,spd:60,noz:.4,pat:'grid'},Draft:{lh:.3,per:2,inf:10,tb:3,spd:100,noz:.4,pat:'lines'},Fine:{lh:.1,per:3,inf:15,tb:9,spd:40,noz:.4,pat:'gyroid'},Strong:{lh:.2,per:6,inf:30,tb:6,spd:60,noz:.4,pat:'gyroid'},'Big nozzle':{lh:.4,per:3,inf:15,tb:3,spd:50,noz:.6,pat:'gyroid'}};
+function panel(){$('tabs').innerHTML=Object.keys(CT).map(t=>`<button role="tab" id="t-${t}" data-tab="${t}" aria-selected="${t==S.tab}">${t}${t=='Print'?' settings':''}</button>`).join('');$('ctl').innerHTML=CT[S.tab].map(html).join('');
+ $('pre').innerHTML=Object.keys(PR).map(p=>`<button data-pre="${p}" style="background:${isP(p)?'#fff':'transparent'};color:${isP(p)?'#123f78':'#fff'};border-color:#ffffff80" aria-pressed="${isP(p)}">${p}</button>`).join('')+'<button data-pre="" style="background:transparent;color:#fff;border-color:transparent;text-decoration:underline">Reset everything</button>'}
+const isP=p=>Object.entries(PR[p]).every(([k,v])=>S[k]==v);
+function msgs(r){const m=M[S.mat],o=[],B=(t,d)=>o.push(['b',t,d]),N=(t,d)=>o.push(['n',t,d]),w=lw();
+ if(S.lh>.8*S.noz+1e-9)B('Layer too tall.',`A ${S.noz} mm nozzle should stay at or below ${f(.8*S.noz,2)} mm. Beads will not be pressed together, so layers split.`);
+ if(S.ang>45){if(S.sup=='none')B('Collar hangs in air.',`It leans ${S.ang}° from vertical with nothing below. Add supports, or go back and reduce the angle to 45°.`);else if(S.sup=='plate')B('No supports were generated.','The flange sits between the plate and the collar, so "build plate only" has nowhere to start. Choose Everywhere.');else N('Supports stand on the flange.','They will mark its top face and the collar underside. Redesigning to 45° removes them altogether.')}else if(S.sup=='all')N('Supports are on but unused.','At 45° or less the collar carries itself.');
+ if(S.spd>vmax()*1.005)B('Hotend is the limit.',`${S.spd} mm/s needs ${f(bead()*S.spd,1)} mm³/s; a standard hotend melts about ${m.q} mm³/s of ${S.mat}. Speed is capped at ${f(vmax())} mm/s.`);
+ if(S.nt<m.n[0])B('Nozzle too cold.',`${S.mat} usually needs ${m.n[0]} to ${m.n[1]} °C. Expect under-extrusion and weak layers.`);if(S.nt>m.n[1])B('Nozzle too hot.',`Above ${m.n[1]} °C, ${S.mat} strings, sags and may degrade.`);
+ if(S.bt<m.b[0])B('Bed too cool.',`Aim for ${m.b[0]} to ${m.b[1]} °C, or the Ø60 flange may lift at its edge.`);if(S.bt>m.b[1])B('Bed too hot.','The first layers stay soft and spread, giving an elephant\'s foot.');
+ if(S.fan>m.fan[1])B('Too much cooling.',`${S.mat} prefers ${m.fan[0]} to ${m.fan[1]}%. Fast cooling weakens layer bonds and encourages cracks.`);if(S.fan<m.fan[0])B('Too little cooling.','Overhangs curl and small layers stay soft.');
+ if(m.e&&S.enc=='no')B('Warping likely.',`${S.mat} shrinks as it cools. Enclose the printer and add a brim.`);if(S.mat=='TPU'&&S.drv=='bowden')B('Filament may buckle.','Flexible filament compresses in a Bowden tube. Use direct drive, or print very slowly.');
+ if(S.dry=='no')(S.mat=='PLA'?N:B)('Wet filament.',`Dry it before printing${S.mat=='Nylon'?'; nylon can take up enough water in hours to spoil a print':', especially if you hear popping at the nozzle'}.`);
+ if(S.drv=='direct'&&S.ret>2)B('Retraction too long.','Direct drive rarely needs more than about 1 mm. Long pulls can jam the hotend.');if(S.drv=='bowden'&&S.ret<2)B('Retraction too short.','Bowden systems usually need 3 to 6 mm. Expect strings.');if(S.drv=='direct'&&S.ret<.3)B('Almost no retraction.','Expect strings across the bore.');
+ if(S.tb*S.lh<.6)B('Skin too thin.',`${S.tb} layers give only ${f(S.tb*S.lh,2)} mm. The infill will show through or pillow.`);if(S.inf<10)N('Very sparse infill.','The flange top has to bridge wide gaps. Add top layers or use 10 to 15%.');if(S.per<2)B('Single wall.','Gaps and weak layer bonds are likely. Use at least two.');if(S.inf>50)N('Heavy infill.','Extra perimeters usually add more bending strength per gram.');
+ if(S.seam=='random')N('Random seam.','It avoids a visible line but scatters small blobs, including inside the bore.');
+ if(r.slow)N('Short layers slowed.',`${r.slow} of ${r.n} layers finish in under 8 s, so the slicer slows them to let the plastic set. Going faster will not shorten those.`);
+ N('Bore fit.','The Ø16 bore will print slightly small. Adjust hole compensation after a test ring, or ream it.');return o.sort((a,b)=>(a[0]=='n')-(b[0]=='n'))}
+function bench(){const r=slice();section();top();$('o-lay').textContent=`${layer()+1} of ${r.n}, at ${f((layer()+1)*S.lh,2)} mm`;
+ $('kpi').innerHTML=[[hm(r.tot),'estimated time'],[f(r.m,1)+' g',S.mat],[f(r.fil,1)+' m','of 1.75 mm filament'],[f(bead()*vel(),1)+' mm³/s',`melt flow, limit ${M[S.mat].q}`]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+ const t=[['Outer walls',r.T.ow,C.ow],['Inner walls',r.T.iw,C.iw],['Solid skin',r.T.so,C.so],['Infill',r.T.inf,C.inf],['Support, brim',r.T.sup,C.sup],['Travel',r.tr,'#8aa0b5']],mx=Math.max(...t.map(q=>q[1]));
+ $('brk').innerHTML=t.map(([a,b,c])=>`<div class="br"><span>${a}</span><i style="width:${b/mx*100}%;background:${c}"></i><b>${hm(b)}</b></div>`).join('');
+ $('msg').innerHTML=msgs(r).map(([c,a,b])=>`<li class="${c}"><b>${a}</b> ${b}</li>`).join('')}
+/* design */
+function design(){const a=S.ang,k=6.2,X=r=>20+(r-8)*k*2.1,Y=z=>240-(z-5)*k,z=z0(),bad=a>45;let l='';for(let q=6;q<40;q+=1.2){const R=ro(Math.min(q+.6,39.9));l+=`<rect x="${X(8)}" y="${Y(q+1.2)}" width="${X(R)-X(8)}" height="${1.2*k-1.2}" rx="3" fill="${bad&&q+.6>z&&q<z1+1.2&&q+1.2>z?'#b3261e':'#ff6a3d'}"/>`}
+ $('ovh').innerHTML=`<rect width="420" height="250" rx="8" fill="var(--plate)"/>${l}${bad?`<path d="M${X(17)} ${Y(z)+8} Q${X(21)} ${Y((z+z1)/2)+22} ${X(24)} ${Y(z1)+16}" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>`:''}<path d="M${X(16)} ${Y(z)}V${Y(Math.min(39,z+14))}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${X(24)+18}" y="${Y(z1)+6}" fill="#fff" font-size="30" font-weight="700">${a}°</text><text x="${X(16)+14}" y="234" fill="#fff" font-size="15">${bad?'nozzle extrudes into air':'each layer rests on the last'}</text>`;
+ $('ovt').textContent=a<=45?'Self-supporting. Each bead lands at least partly on the one below.':a<=60?'Borderline. With strong cooling some materials manage it, but the underside will be rough. Plan supports or redesign.':a<90?'Needs support. Or chamfer it to 45° and remove the support, its scar and the clean-up.':'A flat shelf. The worst case: 8 mm held from one side only. A bridge needs an anchor at both ends.';
+ const w=lw(),n=Math.floor((S.wall+.02)/w),g=S.wall-n*w,sc=Math.min(80,390/S.wall/1),sx=(420-S.wall*sc)/2;let q='';for(let i=0;i<n;i++)q+=`<rect x="${sx+i*w*sc+1}" y="40" width="${w*sc-2}" height="160" rx="${Math.min(16,w*sc/2.2)}" fill="${i==0||i==n-1?C.ow:C.iw}"/>`;
+ $('wal').innerHTML=`<rect width="420" height="250" rx="8" fill="var(--plate)"/>${q}${g>.05?`<rect x="${sx+n*w*sc}" y="40" width="${g*sc}" height="160" fill="#b3261e"/>`:''}<rect x="${sx}" y="40" width="${S.wall*sc}" height="160" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/><text x="210" y="28" text-anchor="middle" fill="#fff" font-size="16">${f(S.wall,2)} mm wall, ${f(w,2)} mm lines</text><text x="210" y="228" text-anchor="middle" fill="#fff" font-size="16">${n} full line${n==1?'':'s'}${g>.05?`, ${f(g,2)} mm left over`:', no gap'}</text>`;
+ $('wat').textContent=n==0?'Thinner than one line. The slicer may drop this wall without warning, so check the preview.':n==1?'One line wide: fragile and hard to seal. Thicken it to two lines.':g<=.05?'A whole number of lines. This wall prints solid.':`Leftover gap. Variable-width (Arachne) walls can absorb it, but ${f(n*w,2)} or ${f((n+1)*w,2)} mm would print more predictably.`}
+/* mesh */
+function mesh(){const N=S.seg,cx=165,cy=165,pg=(r,p)=>[...Array(N)].map((_,i)=>[cx+r*Math.cos((i+p)/N*2*PI),cy+r*Math.sin((i+p)/N*2*PI)]),A=pg(150,0),B=pg(40,0),j=p=>p.map(q=>q.map(v=>f(v,1)).join()).join(' ');
+ const e=R=>R*(1-Math.cos(PI/N)),tri=16*N,kb=(84+50*tri)/1000;
+ let t='';for(let i=0;i<N;i++)t+=`M${f(A[i][0],1)} ${f(A[i][1],1)}L${f(B[i][0],1)} ${f(B[i][1],1)}L${f(A[(i+1)%N][0],1)} ${f(A[(i+1)%N][1],1)}`;
+ $('mesh').innerHTML=`<circle cx="${cx}" cy="${cy}" r="150" fill="var(--hot)"/><polygon points="${j(A)}" fill="var(--plate)"/><path d="${t}" stroke="#ffffff90" fill="none" stroke-width="${N>90?.4:.9}"/><polygon points="${j(B)}" fill="var(--tint)"/><circle cx="${cx}" cy="${cy}" r="40" fill="none" stroke="var(--hot)" stroke-width="1.5"/><text x="326" y="130" font-size="16" font-weight="600" fill="var(--ink)"><tspan x="326">Orange is</tspan><tspan x="326" dy="20">lost to</tspan><tspan x="326" dy="20">faceting</tspan></text>`;
+ $('mtab').innerHTML=[['Largest deviation at the Ø60 flange',f(e(30),3)+' mm'],['Bore shrinks across flats by',f(2*e(8),3)+' mm'],['Triangles in this part',tri.toLocaleString('en')],['Binary STL size',f(kb)+' kB']].map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('');
+ const d=e(30);$('mst').textContent=d>.1?'Too coarse. The flats will be visible and can be felt.':d>.05?'Acceptable for drafts. Tighten it for fits and visible curves.':d>.01?'A good setting. The error is well below what the printer can resolve.':'Finer than the printer can reproduce. It only adds file size.'}
+/* orientation */
+const OR={up:['Upright',{ax:['Weak','Pulling along the axis separates the layers, first where the boss is thinnest.'],ho:['Strong','Filament runs round the bore, so press-fit stress follows the fibres.']},()=>S.ang>45?'Supports needed under the collar, standing on the flange':'None needed at this collar angle','Bore is round and accurate'],
+dn:['Upside down',{ax:['Weak','Same layer direction as upright, so the same failure.'],ho:['Strong','Filament still runs round the bore.']},()=>'Supports needed under the whole flange, a 6 to 14 mm wide ring','Bore is round; flange underside is scarred'],
+sd:['On its side',{ax:['Strong','Filament runs along the axis and carries the pull.'],ho:['Weak','Press-fit pressure pries the layers apart, so the hub can split along its length.']},()=>'Supports needed along the length, with little contact area','Bore prints slightly oval; curved faces show steps']};
+function orient(){$('loads').innerHTML=[['ax','Pulled along the axis'],['ho','Bearing pressed into the bore']].map(([k,t])=>`<button data-load="${k}" aria-pressed="${S.load==k}">${t}</button>`).join('');
+ const a=z0(),pts=[[30,0],[30,6],[16,6],[16,a],[24,z1],[24,40]],sil=[...pts,...pts.slice().reverse().map(([r,z])=>[-r,z])];
+ $('ori').innerHTML=Object.entries(OR).map(([k,o])=>{const T=([r,z])=>k=='up'?[r,-z]:k=='dn'?[r,z-40]:[z-20,r-30],p=sil.map(T).map(q=>q.map(v=>f(v,1)).join()).join(' ');let ln='';for(let y=-60;y<0;y+=2.4)ln+=`M-32 ${y}H32`;const sup=k=='up'?(S.ang>45?`<path d="M17 -6V${-a}L24 -34V-6ZM-17 -6V${-a}L-24 -34V-6Z"/>`:''):k=='dn'?'<path d="M24.6 0V-34H30V0ZM-24.6 0V-34H-30V0Z"/><path d="M17 -8V-34H24V-8ZM-17 -8V-34H-24V-8Z" opacity=".7"/>':`<path d="M-13.5 0V-13.5H${a-20.6}V0ZM14.5 0V-5.5H20V0Z"/>`;
+  const ar=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#fff" stroke-width="2.2" marker-end="url(#ah${k})"/>`,h=k=='sd'?60:40,ax=k=='sd'?ar(22,-30,35,-30)+ar(-22,-30,-35,-30):ar(0,-42,0,-55),ho=k=='sd'?ar(0,-30,0,-40)+ar(0,-30,0,-20):ar(0,-20,10,-20)+ar(0,-20,-10,-20);
+  return`<button data-ori="${k}" aria-pressed="${S.ori==k}"><svg viewBox="-38 -66 76 70" style="background:var(--plate);border-radius:6px" aria-hidden="true"><defs><clipPath id="cp${k}"><polygon points="${p}"/></clipPath><marker id="ah${k}" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#fff"/></marker></defs><rect x="-38" y="0" width="76" height="4" fill="#5b96d8"/><g fill="${C.sup}">${sup}</g><polygon points="${p}" fill="#ff6a3d"/><path d="${ln}" clip-path="url(#cp${k})" stroke="#8a260e" stroke-width=".5"/>${S.load=='ax'?ax:ho}</svg>${o[0]}</button>`}).join('');
+ const o=OR[S.ori],v=o[1][S.load];$('orit').innerHTML=`<div><h3>${v[0]} for this load</h3><p>${v[1]}</p></div><div><h3>Supports</h3><p>${o[2]()}.</p></div><div><h3>Accuracy</h3><p>${o[3]}.</p></div>`}
+/* gcode */
+function gcode(){const i=layer(),z=(i+1)*S.lh,R=ro((i+.5)*S.lh)-lw()/2,c=2*R*Math.sin(PI/S.seg),v=vel()*.5,E=c*bead()/2.405,X=125+R*Math.cos(2*PI/S.seg),Y=105+R*Math.sin(2*PI/S.seg);
+ const g=[[`M140 S${S.bt}`,'Start heating the bed',`Sets the bed target to ${S.bt} °C and moves on without waiting.`],['G28','Home all axes','The printer finds its zero on each axis. Anything left on the plate can cause a crash here.'],['G29','Probe the bed','Measures plate height at several points and corrects for tilt. The command varies between firmwares.'],[`M109 S${S.nt}`,'Heat the nozzle and wait',`Nothing moves until the nozzle reaches ${S.nt} °C. M104 would set it without waiting.`],['M83','Relative extrusion','Each E value is now the filament for that one move. If this line is missing, the printer may push far too much plastic.'],[`G1 Z${f(z,2)} F720`,`Rise to layer ${i+1}`,`The nozzle tip sits at ${f(z,2)} mm, one layer height above the previous layer.`],[`M106 S${Math.round(S.fan*2.55)}`,'Set the part cooling fan',`The scale is 0 to 255, so this is ${S.fan}%. Slicers normally leave it off for the first layer.`],[`G0 X${f(125+R,3)} Y105 F9000`,'Travel without extruding','Moves to the start of the outer wall at 150 mm/s. F is in millimetres per minute, a common source of error.'],[`G1 X${f(X,3)} Y${f(Y,3)} E${f(E,5)} F${f(v*60)}`,'Print one facet of the outer wall',`This ${f(c,2)} mm line has a bead cross-section of ${f(bead(),3)} mm². Divide that volume by the filament's 2.405 mm² area and you get E${f(E,5)}. Its length comes from your ${S.seg}-segment export.`],[`G1 E-${f(S.ret,2)} F2100`,'Retract',`Pulls back ${f(S.ret,1)} mm of filament so the nozzle does not ooze on the next travel move.`],['M104 S0','Nozzle heater off','Part of the end script, with bed off, fan off and the head parked clear of the print.']];
+ $('gc').innerHTML=g.map((l,j)=>`<button data-g="${j}" aria-pressed="${j==S.g}">${l[0]}</button>`).join('');const l=g[S.g];$('gx').innerHTML=`<h3 style="font-size:28px">${l[1]}</h3><p>${l[2]}</p>`}
+/* process */
+function mats(){$('mat').innerHTML=Object.entries(M).map(([k,m])=>{const p=t=>(t-175)/(295-175)*100;return`<div class="m"><button data-mat="${k}" aria-pressed="${S.mat==k}">${k}</button><div class="t"><i style="left:${p(m.n[0])}%;width:${p(m.n[1])-p(m.n[0])}%"></i>${S.mat==k?`<u style="left:${p(S.nt)}%"></u>`:''}</div><p><b>Nozzle ${m.n[0]}–${m.n[1]} °C</b><br><b>Bed ${m.b[0]}–${m.b[1]} °C, fan ${m.fan[0]}–${m.fan[1]}%</b><br>${m.t}</p></div>`}).join('')}
+/* defects */
+const bg='<rect y="170" width="300" height="12" fill="#5b96d8"/>',o='#ff6a3d',DF=[['Stringing',`<path d="M50 60h50v110H50ZM200 60h50v110h-50Z" fill="${o}"/><path d="M100 80q50 14 100-2M100 105q50 20 100 4M100 135q50 10 100-6" stroke="#ffc8b0" stroke-width="2" fill="none"/>`,['Damp filament','Nozzle too hot','Retraction too short'],['Dry the filament','Lower the nozzle by 5 °C at a time','Raise retraction in small steps; enable "avoid crossing perimeters"']],
+['Warping',`<path d="M40 150Q60 168 150 170Q240 168 260 150V100H40Z" fill="${o}"/><path d="M40 168v-12m0 0-5 6m5-6 5 6M260 168v-12m0 0-5 6m5-6 5 6" stroke="#fff" stroke-width="2.5" fill="none"/>`,['Greasy plate or bed too cool','Draughts, or no enclosure','Large flat base with sharp corners'],['Wash the plate with soap, then wipe with isopropyl alcohol','Add a brim and raise the bed temperature','Enclose ABS, ASA and nylon; round the base corners']],
+["Elephant's foot",`<path d="M80 50h140v95q22 8 22 25H58q0-17 22-25Z" fill="${o}"/>`,['Nozzle too close on the first layer','Bed too hot','Weight of the part on soft layers'],['Raise the live Z offset slightly','Lower the bed by 5 °C after layer one','Use elephant foot compensation, about 0.1 to 0.2 mm']],
+['Sagging overhang',`<path d="M60 170V60h170v14q-40 34-60 18t-30 10v68Z" fill="${o}"/><path d="M165 98v16M185 96v22M210 92v12" stroke="#ffc8b0" stroke-width="3"/>`,['Angle beyond 45° without support','Too little cooling','Layers too thick or speed too high there'],['Redesign to 45° or add supports','Raise the fan, within material limits','Slow overhang perimeters']],
+['Layer splitting',`<path d="M80 50h140v50l-140 4ZM80 112l140-6v64H80Z" fill="${o}"/><path d="M80 108l140-5" stroke="#10202f" stroke-width="5"/>`,['Nozzle too cold or fan too strong','Part cooling too fast in open air','Layer height above 80% of nozzle'],['Raise the nozzle 5 to 10 °C and cut the fan','Use an enclosure','Reorient so the load runs along the layers']],
+['Under-extrusion',[...Array(9)].map((_,i)=>`<path d="M60 ${58+i*13}h180" stroke="${o}" stroke-width="7" stroke-dasharray="${i%3?'34 7 60 9':'90 12 20 8'}"/>`).join(''),['Flow demand above what the hotend can melt','Partly blocked nozzle','Slipping or worn extruder gear'],['Reduce speed, layer height or line width','Do a cold pull or change the nozzle','Check gear tension, then recalibrate flow']],
+['Layer shift',`<path d="M60 110h140v60H60ZM88 50h140v60H88Z" fill="${o}"/><path d="M62 80h20m0 0-7-5m7 5-7 5" stroke="#fff" stroke-width="2.5" fill="none"/>`,['Nozzle struck a curled edge','Loose belt or pulley screw','Acceleration too high'],['Turn on Z-hop; fix the curling first','Tension the belts and tighten the pulley','Reduce acceleration and travel speed']],
+['Seam blobs',`<path d="M80 50h140v120H80Z" fill="${o}"/>${[...Array(9)].map((_,i)=>`<circle cx="150" cy="${56+i*13}" r="6" fill="#ffc8b0"/>`).join('')}`,['Pressure left in the nozzle at loop ends','Seam on a smooth visible face','Flow slightly high'],['Calibrate pressure advance (linear advance)','Paint or align the seam onto a corner','Try a scarf seam on round parts']]];
+function defs(){$('dl').innerHTML=DF.map((d,i)=>`<button data-def="${i}" aria-pressed="${i==S.def}">${d[0]}</button>`).join('');const d=DF[S.def],u=a=>`<ul>${a.map(q=>`<li>${q}</li>`).join('')}</ul>`;$('dx').innerHTML=`<div><svg viewBox="0 0 300 200" role="img" aria-label="${d[0]}">${bg}${d[1]}</svg></div><div><h3>Likely causes</h3>${u(d[2])}</div><div><h3>What to change</h3>${u(d[3])}</div>`}
+const CK=['Checked one known dimension after import','Mesh repaired, no warnings left','Orientation chosen for the load, not only for time','Printer, nozzle and filament profile match the machine','Scrubbed the layer preview from bottom to top','Looked for missing thin walls and unsupported islands','Seam placed away from mating faces','Plate clean, correct sheet fitted','Filament dry, with enough left on the spool','Watched the first layer finish'];
+function chk(){$('ck').innerHTML=CK.map((t,i)=>`<label><input type="checkbox" id="ck${i}" data-ck="${i}"${S.ck.includes(i)?' checked':''}>${t}</label>`).join('');$('ckn').textContent=`${S.ck.length} of ${CK.length} done`}
+/* static tables */
+const rows=(id,hd,a)=>$(id).innerHTML=a.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${hd[i]}">${i?c:`<b>${c}</b>`}</td>`).join('')+'</tr>').join('');
+rows('fmt',['Format','Keeps','Use when'],[['STL','Triangles only','An older tool accepts nothing else'],['3MF','Mesh, units, colours, parts, and often slicer settings','Default choice for printing and for sharing a ready-to-slice job'],['STEP','Exact curves and solids','The slicer or a colleague can import it; the mesh is made there instead'],['OBJ','Mesh with colour or texture','Scanned or artistic models']]);
+rows('names',['Controls','PrusaSlicer','Bambu, Orca','Cura'],[['Number of walls','Perimeters','Wall loops','Wall Line Count'],['Inner fill amount','Fill density','Sparse infill density','Infill Density'],['Solid skins','Solid layers, top and bottom','Top and bottom shell layers','Top and Bottom Layers'],['When supports appear','Overhang threshold','Threshold angle','Support Overhang Angle'],['First-layer squash','Elephant foot compensation','Elephant foot compensation','Initial Layer Horizontal Expansion'],['Hole and outline fit','XY size compensation','X-Y hole and contour compensation','Horizontal and Hole Horizontal Expansion'],['Loop start point','Seam position','Seam position','Z Seam Alignment'],['Melt limit','Max volumetric speed','Max volumetric speed','Usually managed through speeds']]);
+const up=t=>`<span class="up">${t}</span>`,dn=t=>`<span class="dn">${t}</span>`;
+rows('eff',['Increase','Time','Strength','Surface','Risk'],[['Layer height',up('Shorter'),'Similar',dn('Coarser'),'Poor bonding above 80% of nozzle'],['Perimeters',dn('Longer'),up('Much higher'),'Slightly better','Little; check fine details'],['Infill density',dn('Longer'),'Slightly higher','Better top skin','More shrinkage stress'],['Print speed',up('Shorter'),dn('Lower'),dn('Ringing'),'Under-extrusion'],['Nozzle temperature','Same',up('Better bonding'),dn('Strings, sag'),'Degraded polymer'],['Bed temperature','Same','Same','Same','Elephant’s foot'],['Cooling fan','Same',dn('Weaker bonds'),up('Crisper overhangs'),'Warping in ABS, ASA, nylon'],['Nozzle diameter',up('Much shorter'),up('Often higher'),dn('Less XY detail'),'Hotend flow limit']]);
+rows('oth',['Process','Parameters','Model'],[['Resin (SLA, DLP, MSLA)','Layer exposure, bottom exposure, lift speed, wash and cure time','Tilt flat faces, hollow thick parts and add drain holes, place supports on hidden faces'],['Powder bed, polymer (SLS, MJF)','Bed temperature, laser or fusing energy, refresh ratio, cooling time','No supports; add escape holes for powder and leave about 0.5 mm between moving parts'],['Powder bed, metal (LPBF)','Laser power, scan speed, hatch spacing, layer thickness, shielding gas','Supports anchor the part and carry heat; plan stress relief and machining allowance']]);
+$('cal').innerHTML=[['First layer','Set the Z offset until lines touch and lie flat.'],['Temperature','Print a tower; pick the coolest zone that still bonds well.'],['Flow','Match measured wall thickness to the sliced value.'],['Pressure advance','Sharpen corners and clean up seams.'],['Retraction','Use the smallest value that stops strings.'],['Fit','Print a tolerance gauge, then set XY compensation.']].map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
+/* wiring */
+const save=()=>{try{localStorage.setItem('cad2print',JSON.stringify(S))}catch(e){}};
+function stage(){$('stages').innerHTML=ST.map((s,i)=>`<button data-stage="${i}" aria-pressed="${i==S.stage}">${s[0]}</button>`).join('');const s=ST[S.stage];$('stxt').innerHTML=`<h3 style="font-size:24px">${s[1]}</h3><p>${s[2]}</p>`;hero()}
+const live=()=>{design();mesh();orient();bench();gcode();mats();hero();save()};
+function full(){for(const k in one)$('c-'+k).innerHTML=html(one[k]);$('lay').innerHTML=`<label class="c" for="i-lay">Layer shown<b id="o-lay"></b><input type="range" id="i-lay" data-k="lay" min="0" max="1" step="0.001" value="${S.lay}"></label>`;panel();stage();defs();chk();live()}
+const setMat=k=>{S.mat=k;[S.nt,S.bt,S.fan]=M[k].set;S.spd=k=='TPU'?30:S.spd==30?60:S.spd};
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const c=all.find(q=>q.k==k),isS=c&&c.o;if(k=='mat')setMat(e.target.value);else S[k]=isS&&k!='noz'?e.target.value:+e.target.value;if(k=='drv')S.ret=S.drv=='bowden'?4:.8;if(c&&!isS)$('o-'+k).textContent=f(S[k],c.n)+c.u;if(isS){const id=e.target.id;panel();$(id)?.focus()}else if(!one[k]&&k!='lay')for(const b of $('pre').querySelectorAll('[data-pre]')){const p=b.dataset.pre;if(p){const t=isP(p);b.setAttribute('aria-pressed',t);b.style.background=t?'#fff':'transparent';b.style.color=t?'#123f78':'#fff'}}live()});
+document.addEventListener('change',e=>{const i=e.target.dataset.ck;if(i!=null){S.ck=e.target.checked?[...S.ck,+i]:S.ck.filter(q=>q!=i);$('ckn').textContent=`${S.ck.length} of ${CK.length} done`;save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,re=q=>document.querySelector(q)?.focus({preventScroll:true});
+ if(d.stage!=null){S.stage=+d.stage;stage();re(`[data-stage="${d.stage}"]`)}else if(d.load){S.load=d.load;orient();re(`[data-load=${d.load}]`)}else if(d.ori){S.ori=d.ori;orient();re(`[data-ori=${d.ori}]`)}
+ else if(d.tab){S.tab=d.tab;panel();re('#t-'+d.tab)}else if(d.pre!=null){if(d.pre){S={...S,...PR[d.pre]};panel();live()}else{S={...D,ck:S.ck,stage:S.stage};full()}re(`[data-pre="${d.pre}"]`)}
+ else if(d.g!=null){S.g=+d.g;gcode();re(`[data-g="${d.g}"]`)}else if(d.mat){setMat(d.mat);panel();live();re(`[data-mat=${d.mat}]`)}else if(d.def!=null){S.def=+d.def;defs();re(`[data-def="${d.def}"]`)}else if(b.id=='ckr'){S.ck=[];chk()}else return;save()});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,vis=true;
+const tick=t=>{if(vis&&!document.hidden&&(S.stage==1||S.stage==3)&&t-last>40){const dt=Math.min(100,t-last);last=t;yaw+=dt*(S.stage==1?.00012:.0005);if(S.stage==3){prog+=dt*.00003;if(prog>1)prog=.08}hero()}requestAnimationFrame(tick)};
+const boot=d=>{if(d&&d.mat)S={...D,...d};full();const ro1=new ResizeObserver(()=>{hero();section();top()});for(const i of['cv3','cvs','cvt'])ro1.observe($(i));const io1=new IntersectionObserver(e=>{vis=e[0].isIntersecting});io1.observe($('cv3'));if(!still)requestAnimationFrame(tick);document.fonts?.ready.then(hero)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script><script data-goatcounter="https://zgoul.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
